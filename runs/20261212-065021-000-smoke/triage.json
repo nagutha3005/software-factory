@@ -1,0 +1,13 @@
+{
+  "area": "01",
+  "summary": "Add a shared footer showing the company name \"Example Power Supplies\" to every page, in English and German.",
+  "acceptance_criteria": [
+    "A Footer component rendered with locale \"en\" shows a footer element (contentinfo landmark) containing the text \"Example Power Supplies\".",
+    "A Footer component rendered with locale \"de\" shows a footer element (contentinfo landmark) containing the text \"Example Power Supplies\".",
+    "The locale layout (app/[locale]/layout.tsx), which wraps every page, renders the Footer after the main content for both \"en\" and \"de\"."
+  ],
+  "feasible": true,
+  "mocks_needed": [],
+  "reason": "This is a local UI change that needs no outside system, real data or mock data. All pages sit under app/[locale]/layout.tsx, which has a Header but no footer, and the company name already exists as siteName in app/lib/i18n.ts for both languages.",
+  "needed": []
+}

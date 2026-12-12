@@ -1,0 +1,65 @@
+=== attempt 1: passed
+> software-factory@0.1.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build
+
+
+> software-factory@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> software-factory@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> software-factory@0.1.0 test
+> node scripts/test.mjs
+
+
+ RUN  v5.1.2 D:/software-factory
+
+
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+   Start at  12:21:36
+   Duration  9.62s (tests 67%, environment 25%, import 7%, transform 1%)
+
+
+> software-factory@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 52ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 384ms
+  Running TypeScript ...
+  Finished TypeScript in 1936ms ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/18) ...
+  Generating static pages using 6 workers (4/18) 
+  Generating static pages using 6 workers (8/18) 
+  Generating static pages using 6 workers (13/18) 
+✓ Generating static pages using 6 workers (18/18) in 468ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ └ ● /de
+├   /[locale]/products
+│ ├ ● /en/products
+│ └ ● /de/products
+└   /[locale]/products/[slug]
+  ├ ● /en/products/ex-060-12
+  ├ ● /en/products/ex-100-24
+  ├ ● /en/products/ex-120-24
+  └ ● [+9 more paths]
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
