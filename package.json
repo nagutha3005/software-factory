@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
+    "factory": "node --env-file-if-exists=.env.local factory/run.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",

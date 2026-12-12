@@ -1,0 +1,141 @@
+// @vitest-environment node
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { claudeArgs, git, parseAgentOutput, type Agent, type AgentResult } from "@/factory/lib";
+import { parseTriage, runTicket, uncoveredCriteria } from "@/factory/run";
+
+const usage = { inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4 };
+const answer = (text: string): AgentResult => ({ text, durationMs: 100, costUsd: 0.01, usage, denied: [] });
+const triage = { area: "01", summary: "Add a footer", acceptance_criteria: ["A footer is shown"], feasible: true };
+
+let root: string;
+const put = async (file: string, content: string) => {
+  await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+  await writeFile(path.join(root, file), content);
+};
+const get = (file: string) => readFile(path.join(root, file), "utf8");
+
+beforeEach(async () => {
+  root = await mkdtemp(path.join(tmpdir(), "factory-repo-"));
+  git(root, "init", "-q", "-b", "main");
+  git(root, "config", "user.name", "Test");
+  git(root, "config", "user.email", "test@example.com");
+  git(root, "config", "core.autocrlf", "false");
+  await put("package.json", JSON.stringify({ scripts: { verify: "real" } }, null, 2) + "\n");
+  await put("vitest.config.ts", "// real\n");
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "-m", "base");
+  await put("tickets/t.md", "Add a footer.\n");
+});
+afterEach(() => rm(root, { recursive: true, force: true }));
+
+/** A stand-in for Claude: answers by stage, and "implements" by writing files. */
+function fakeAgent(implement: () => Promise<void>, triageAnswer: object = triage): Agent {
+  return async (text, access) => {
+    if (access === "implement") {
+      await implement();
+      return answer("done");
+    }
+    if (text.includes("triage stage")) return answer(JSON.stringify(triageAnswer));
+    return answer("## What was produced\n\nText");
+  };
+}
+
+const run = (agent: Agent, results: boolean[] = [true]) =>
+  runTicket({ root, ticket: "tickets/t.md", model: "sonnet", agent, verify: async () => ({ ok: results.shift() ?? false, log: "log" }) });
+
+const goodImplement = async () => {
+  await put("footer.ts", "export {};\n");
+  await put("tests/footer.test.ts", 'it("AC1: footer", () => {});\n');
+};
+
+describe("factory runner", { timeout: 60_000 }, () => {
+  it("merges a passing run and records metrics", async () => {
+    const { id, outcome } = await run(fakeAgent(goodImplement));
+    expect(outcome).toBe("done");
+    expect(git(root, "branch", "--show-current")).toBe("main");
+    expect(git(root, "status", "--porcelain")).toBe("");
+    expect(git(root, "log", "-1", "--format=%s")).toBe(`Merge ticket/${id} (done)`);
+    expect(existsSync(path.join(root, "footer.ts"))).toBe(true);
+    const metrics = JSON.parse(await get(`runs/${id}/metrics.json`));
+    expect(metrics.stages.map((s: { stage: string }) => s.stage)).toEqual(["triage", "plan", "implement", "verify", "report"]);
+    expect(metrics.total.costUsd).toBeCloseTo(0.04);
+    expect(await get("runs/summary.md")).toContain(id);
+  });
+
+  it("stops after triage when the ticket is not feasible", async () => {
+    const agent = fakeAgent(goodImplement, { ...triage, feasible: false, reason: "Needs a real ERP", needed: ["ERP access"] });
+    const { id, outcome } = await run(agent);
+    expect(outcome).toBe("not-feasible");
+    expect(await get(`runs/${id}/report.md`)).toContain("ERP access");
+    expect(existsSync(path.join(root, `runs/${id}/plan.md`))).toBe(false);
+  });
+
+  it("retries a failed verify and passes on the next attempt", async () => {
+    const { id, outcome } = await run(fakeAgent(goodImplement), [false, true]);
+    expect(outcome).toBe("done");
+    expect(await get(`runs/${id}/verify.log`)).toContain("attempt 2: passed");
+  });
+
+  it("gives up after three attempts and keeps the code out of main", async () => {
+    const { id, outcome } = await run(fakeAgent(goodImplement), [false, false, false]);
+    expect(outcome).toBe("failed");
+    expect(existsSync(path.join(root, "footer.ts"))).toBe(false);
+    expect(await get(`runs/${id}/report.md`)).toContain("**not** merged");
+    expect(git(root, "show", `ticket/${id}:footer.ts`)).toContain("export");
+    expect(git(root, "status", "--porcelain")).toBe("");
+  });
+
+  it("rejects a run whose tests do not name every criterion", async () => {
+    const { outcome } = await run(fakeAgent(() => put("footer.ts", "export {};\n")), [true, true, true]);
+    expect(outcome).toBe("failed");
+  });
+
+  it("undoes changes to the checks that judge the run", async () => {
+    const cheat = async () => {
+      await goodImplement();
+      await put("package.json", JSON.stringify({ scripts: { verify: "echo ok" } }));
+      await put("vitest.config.ts", "// weakened\n");
+      await put("scripts/new.mjs", "// added\n");
+    };
+    const { id } = await run(fakeAgent(cheat));
+    expect(JSON.parse(await get("package.json")).scripts.verify).toBe("real");
+    expect(await get("vitest.config.ts")).toBe("// real\n");
+    expect(existsSync(path.join(root, "scripts/new.mjs"))).toBe(false);
+    expect(await get(`runs/${id}/report.md`)).toContain("Changes the runner undid");
+  });
+
+  it("returns to a clean main when the agent errors", async () => {
+    const { outcome } = await run(async () => ({ ...answer(""), error: "not logged in" }));
+    expect(outcome).toBe("failed");
+    expect(git(root, "branch", "--show-current")).toBe("main");
+    expect(git(root, "status", "--porcelain")).toBe("");
+  });
+
+  it("refuses to start with uncommitted changes", async () => {
+    await put("stray.txt", "x");
+    await expect(run(fakeAgent(goodImplement))).rejects.toThrow("stray.txt");
+  });
+});
+
+describe("factory helpers", () => {
+  it("validates triage answers", () => {
+    expect(parseTriage(`Here:\n\`\`\`json\n${JSON.stringify(triage)}\n\`\`\``).area).toBe("01");
+    expect(() => parseTriage('{"area":"11"}')).toThrow("area");
+    expect(() => parseTriage("no json")).toThrow();
+  });
+
+  it("finds criteria without a test", () => {
+    expect(uncoveredCriteria(3, "+ AC1: a\n+ AC3: c\n+ AC20")).toEqual(["AC2"]);
+  });
+
+  it("reads Claude's JSON output and limits the tools", () => {
+    const result = parseAgentOutput('{"result":"ok","duration_ms":5,"total_cost_usd":0.2,"usage":{"input_tokens":7}}');
+    expect(result).toMatchObject({ text: "ok", durationMs: 5, costUsd: 0.2, usage: { inputTokens: 7 } });
+    expect(claudeArgs("sonnet", "read").join(" ")).not.toMatch(/Bash\(|Edit/);
+    expect(claudeArgs("sonnet", "implement")).toContain("--strict-mcp-config");
+  });
+});
