@@ -5,3 +5,4 @@
 | [20261212-064627-000-smoke](20261212-064627-000-smoke/report.md) | tickets/000-smoke.md | 01 | done | 1 | 109.1s | 0.2185 |
 | [20261212-065021-000-smoke](20261212-065021-000-smoke/report.md) | tickets/000-smoke.md | 01 | done | 1 | 97.3s | 0.1797 |
 | [20261212-070011-001-not-feasible](20261212-070011-001-not-feasible/report.md) | tickets/001-not-feasible.md | 05 | not-feasible | 0 | 8.5s | 0.0259 |
+| [20261212-071311-002-product-search](20261212-071311-002-product-search/report.md) | tickets/002-product-search.md | 04 | done | 1 | 157.4s | 0.4221 |

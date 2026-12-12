@@ -4,3 +4,5 @@ header { border-bottom: 1px solid #ccc; padding-bottom: 0.75rem; justify-content
 footer { border-top: 1px solid #ccc; margin-top: 2rem; padding-top: 0.75rem; }
 [aria-current="true"] { font-weight: 700; }
 dt { font-weight: 700; }
+.product-search { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+.product-search label { display: flex; flex-direction: column; }

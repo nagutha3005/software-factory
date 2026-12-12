@@ -18,6 +18,13 @@ const en = {
   outputVoltage: "Output voltage",
   outputPower: "Output power",
   backToProducts: "Back to products",
+  searchForm: "Product search",
+  searchTerm: "Search term",
+  allVoltages: "All voltages",
+  minPower: "Minimum output power (W)",
+  maxPower: "Maximum output power (W)",
+  applySearch: "Search",
+  noProducts: "No products found.",
 };
 
 export type Dictionary = typeof en;
@@ -34,6 +41,13 @@ const de: Dictionary = {
   outputVoltage: "Ausgangsspannung",
   outputPower: "Ausgangsleistung",
   backToProducts: "Zurück zu den Produkten",
+  searchForm: "Produktsuche",
+  searchTerm: "Suchbegriff",
+  allVoltages: "Alle Spannungen",
+  minPower: "Minimale Ausgangsleistung (W)",
+  maxPower: "Maximale Ausgangsleistung (W)",
+  applySearch: "Suchen",
+  noProducts: "Keine Produkte gefunden.",
 };
 
 const dictionaries: Record<Locale, Dictionary> = { en, de };
