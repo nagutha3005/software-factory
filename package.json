@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
+    "test": "node scripts/test.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
