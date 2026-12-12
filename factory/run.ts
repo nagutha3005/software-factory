@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { commitOnly, hashFile, preflight, stageOnly, status, ticketPathOf } from "./isolation.ts";
 import { claudeAgent, git, npmVerify, type Access, type Agent, type AgentResult, type Usage } from "./lib.ts";
 import { standInSection, usedStandIns } from "./standins.ts";
 
@@ -119,14 +120,13 @@ async function restoreProtected(root: string, base: string, runDir: string): Pro
 
 export async function runTicket(options: Options): Promise<{ id: string; outcome: Outcome }> {
   const { root, agent, verify, model, say = () => undefined } = options;
-  const ticketFile = path.resolve(root, options.ticket);
+  const ticketPath = ticketPathOf(root, options.ticket);
+  const ticketFile = path.join(root, ticketPath);
   const ticket = (await readFile(ticketFile, "utf8")).trim();
   if (!ticket) throw new Error(`${options.ticket} is empty`);
-  const ticketPath = path.relative(root, ticketFile).split(path.sep).join("/");
 
   if (git(root, "branch", "--show-current") !== "main") throw new Error("Start from the main branch");
-  const dirty = lines(git(root, "status", "--porcelain", "--untracked-files=all")).filter((line) => !line.slice(3).startsWith("tickets/"));
-  if (dirty.length) throw new Error(`Commit or stash these changes first:\n${dirty.join("\n")}`);
+  const waiting = preflight(root, ticketPath); // other tickets, which this run must not touch
   git(root, "var", "GIT_AUTHOR_IDENT"); // fails early if git has no user name and email
 
   const stamp = (options.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
@@ -142,6 +142,17 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
   const undone = new Set<string>();
   const save = (name: string, content: string) => writeFile(path.join(root, runDir, name), content.trimEnd() + "\n", "utf8");
   await save("ticket.md", ticket);
+
+  /** Everything this run may commit: its changes, without the other waiting tickets. */
+  const ownFiles = () => status(root).map((entry) => entry.file).filter((file) => !waiting.has(file));
+
+  /** Puts changed waiting tickets back and reports them. */
+  const restoreWaiting = async () => {
+    const changed = [...waiting].filter(([file, hash]) => hashFile(path.join(root, file)) !== hash).map(([file]) => file);
+    for (const file of changed) await writeFile(path.join(root, file), originals.get(file)!);
+    return changed;
+  };
+  const originals = new Map(await Promise.all([...waiting.keys()].map(async (file) => [file, await readFile(path.join(root, file))] as const)));
 
   async function call(stage: string, attempt: number, text: string, access: Access): Promise<AgentResult> {
     say(`${stage}${attempt > 1 ? ` (attempt ${attempt})` : ""} ...`);
@@ -195,6 +206,8 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
       while (attempts < MAX_ATTEMPTS && outcome !== "done") {
         attempts++;
         await call("implement", attempts, await prompt("implement", { TICKET: ticket, CRITERIA: criteria, PLAN: plan, FEEDBACK: feedback }), "implement");
+        const touched = await restoreWaiting();
+        if (touched.length) throw new Error(`The agent changed other waiting tickets (restored): ${touched.join(", ")}`);
         const reverted = await restoreProtected(root, base, runDir);
         for (const file of reverted) undone.add(file);
 
@@ -203,7 +216,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         const checked = await verify(root);
         stages.push({ stage: "verify", attempt: attempts, durationMs: Date.now() - started, costUsd: 0 });
 
-        git(root, "add", "-A");
+        stageOnly(root, ownFiles());
         const added = lines(git(root, "diff", "--cached", "-U0", base, "--", "tests")).filter((l) => l.startsWith("+")).join("\n");
         const missing = uncoveredCriteria(triage.acceptance_criteria.length, added);
         const problems = [
@@ -279,13 +292,12 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
 
   // git: commit on the ticket branch; merge unless the run failed
   const title = `ticket ${id}: ${(triage?.summary ?? "run failed").replace(/\s+/g, " ").slice(0, 80)}`;
-  git(root, "add", "-A");
-  git(root, "commit", "-q", "-m", `${title} (${outcome})`);
+  await restoreWaiting();
+  commitOnly(root, ownFiles(), `${title} (${outcome})`);
   git(root, "switch", "-q", "main");
   if (outcome === "failed") {
-    const records = [runDir, "runs/summary.md", ...(ticketPath.startsWith("tickets/") ? [ticketPath] : [])];
-    git(root, "checkout", branch, "--", ...records);
-    git(root, "commit", "-q", "-m", `${title} (failed, code kept on ${branch})`);
+    git(root, "checkout", branch, "--", runDir, "runs/summary.md", ticketPath);
+    commitOnly(root, ownFiles(), `${title} (failed, code kept on ${branch})`);
   } else {
     git(root, "merge", "-q", "--no-ff", "-m", `Merge ${branch} (${outcome})`, branch);
   }

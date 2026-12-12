@@ -128,7 +128,7 @@ describe("factory runner", { timeout: 60_000 }, () => {
     expect(git(root, "status", "--porcelain")).toBe("");
   });
 
-  it("refuses to start with uncommitted changes", async () => {
+  it("refuses to start with uncommitted changes outside tickets/", async () => {
     await put("stray.txt", "x");
     await expect(run(fakeAgent(goodImplement))).rejects.toThrow("stray.txt");
   });
