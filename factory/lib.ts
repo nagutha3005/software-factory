@@ -1,6 +1,6 @@
 // Process, git and Claude Code helpers for the factory runner.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { claudeConfigDir, signInSettings } from "./signin.ts";
@@ -18,30 +18,41 @@ export interface AgentResult {
   costUsd: number;
   usage: Usage;
   denied: string[];
+  /** Full paths of edits and writes that were refused. */
+  deniedWrites?: string[];
   error?: string;
 }
 
 export type Access = "read" | "implement";
 export type Agent = (prompt: string, access: Access) => Promise<AgentResult>;
 
-const TOOLS: Record<Access, { available: string; allowed: string[] }> = {
-  read: { available: "Read,Glob,Grep", allowed: ["Read", "Glob", "Grep"] },
+// Reading and editing are confined to the project (cwd); Read rules cover Grep and Glob as well.
+const NO_READ = ["Read(./.env*)", "Read(./**/.env*)"];
+const NO_EDIT = [
+  ".env*", "**/.env*", "CLAUDE.md", "**/CLAUDE.md", "AGENTS.md", "**/AGENTS.md", ".claude/**", "node_modules/**", "**/node_modules/**",
+  "factory/**", "scripts/**", "runs/**", "tickets/**", "vitest.config.ts", "eslint.config.mjs", "tsconfig.json", "playwright.config.ts",
+  ".gitignore", ".gitattributes", ".npmrc", ".git/**",
+].map((target) => `Edit(./${target})`);
+
+const TOOLS: Record<Access, { available: string; allowed: string[]; denied: string[] }> = {
+  read: { available: "Read,Glob,Grep", allowed: ["Read(./**)"], denied: NO_READ },
   implement: {
     available: "Read,Glob,Grep,Edit,Write,Bash",
-    // Edit(./**) covers Write too and keeps file changes inside the project.
-    allowed: ["Read", "Glob", "Grep", "Edit(./**)", "Bash(npm *)", "Bash(npx *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"],
+    // Edit rules cover Write too.
+    allowed: ["Read(./**)", "Edit(./**)", "Bash(npm *)", "Bash(npx *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"],
+    denied: [...NO_READ, ...NO_EDIT, "Bash(npm publish*)"],
   },
 };
 
 export function claudeArgs(model: string, access: Access, settingsFile?: string): string[] {
-  const { available, allowed } = TOOLS[access];
+  const { available, allowed, denied } = TOOLS[access];
   return [
     "-p",
     "--output-format", "json",
     "--model", model,
     "--tools", available,
     "--allowedTools", ...allowed,
-    ...(access === "implement" ? ["--disallowedTools", "Bash(npm publish*)"] : []),
+    "--disallowedTools", ...denied,
     "--permission-mode", "dontAsk",
     "--strict-mcp-config",
     "--setting-sources", "project",
@@ -80,8 +91,44 @@ export function parseAgentOutput(stdout: string): AgentResult {
     denied: (json.permission_denials ?? []).map(
       (d) => shorten(`${d.tool_name ?? "tool"}: ${d.tool_input?.command ?? d.tool_input?.file_path ?? ""}`),
     ),
+    deniedWrites: (json.permission_denials ?? [])
+      .filter((d) => d.tool_name === "Edit" || d.tool_name === "Write")
+      .map((d) => d.tool_input?.file_path ?? ""),
     ...(json.is_error && { error: json.result || json.subtype || "agent error" }),
   };
+}
+
+const SECRET = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH/i;
+const SIGN_IN = /^(ANTHROPIC_|CLAUDE|AWS_|GOOGLE_|CLOUD_ML_|VERTEX_)/i;
+
+/** Variable names set in the project's .env files; their values are not passed on. */
+function dotenvNames(root: string): string[] {
+  return [".env", ".env.local"].flatMap((file) => {
+    try {
+      return [...readFileSync(path.join(root, file), "utf8").matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=/gm)].map((m) => m[1]!);
+    } catch {
+      return [];
+    }
+  }).filter((name) => name !== "DATA_DIR" && name !== "FACTORY_MODEL");
+}
+
+/**
+ * Environment for a child process without secrets. Claude keeps the variables it signs in with;
+ * checks and tests, which run code written by an agent, do not get those either.
+ */
+export function safeEnv(purpose: "agent" | "verify", env: Record<string, string | undefined> = process.env, fromFiles: string[] = []): NodeJS.ProcessEnv {
+  const kept = Object.entries(env).filter(([name]) => {
+    if (fromFiles.includes(name)) return false;
+    if (SIGN_IN.test(name)) return purpose === "agent";
+    return !SECRET.test(name);
+  });
+  return { ...Object.fromEntries(kept), ...(purpose === "agent" && { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" }) } as NodeJS.ProcessEnv;
+}
+
+/** Rebuilds node_modules from the lockfile. */
+export async function npmCi(root: string): Promise<void> {
+  const run = await shell("npm ci --no-audit --no-fund", root, "", 10 * 60_000, safeEnv("verify", process.env, dotenvNames(root)));
+  if (run.code !== 0) throw new Error(`npm ci failed: ${(run.stderr || run.stdout).slice(-1500)}`);
 }
 
 /** Runs a shell command line, feeding `input` to stdin and killing the whole process tree on timeout. */
@@ -120,7 +167,7 @@ export function claudeAgent(root: string, model: string, configDir = claudeConfi
     if (settingsFile) writeFileSync(settingsFile, JSON.stringify(signIn), { mode: 0o600 });
     const command = ["claude", ...claudeArgs(model, access, settingsFile).map((arg) => `"${arg}"`)].join(" ");
     const started = Date.now();
-    const run = await shell(command, root, prompt, 20 * 60_000).finally(() => {
+    const run = await shell(command, root, prompt, 20 * 60_000, safeEnv("agent", process.env, dotenvNames(root))).finally(() => {
       if (temp) rmSync(temp, { recursive: true, force: true });
     });
     try {
@@ -139,7 +186,7 @@ export function claudeAgent(root: string, model: string, configDir = claudeConfi
 }
 
 export async function npmVerify(root: string): Promise<{ ok: boolean; log: string }> {
-  const env = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
+  const env = { ...safeEnv("verify", process.env, dotenvNames(root)), NO_COLOR: "1", FORCE_COLOR: "0" };
   const run = await shell("npm run verify", root, "", 15 * 60_000, env);
   return { ok: run.code === 0, log: `${run.stdout}\n${run.stderr}`.trim() };
 }

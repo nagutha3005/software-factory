@@ -108,18 +108,19 @@ describe("factory runner", { timeout: 60_000 }, () => {
     expect(outcome).toBe("failed");
   });
 
-  it("undoes changes to the checks that judge the run", async () => {
+  it("fails a run that changes the checks that judge it, and restores them", async () => {
     const cheat = async () => {
       await goodImplement();
       await put("package.json", JSON.stringify({ scripts: { verify: "echo ok" } }));
       await put("vitest.config.ts", "// weakened\n");
       await put("scripts/new.mjs", "// added\n");
     };
-    const { id } = await run(fakeAgent(cheat));
+    const { id, outcome } = await run(fakeAgent(cheat));
+    expect(outcome).toBe("failed");
     expect(JSON.parse(await get("package.json")).scripts.verify).toBe("real");
     expect(await get("vitest.config.ts")).toBe("export default {}; // real\n");
     expect(existsSync(path.join(root, "scripts/new.mjs"))).toBe(false);
-    expect(await get(`runs/${id}/report.md`)).toContain("Changes the runner undid");
+    expect(await get(`runs/${id}/report.md`)).toContain("## Protected files");
   });
 
   it("returns to a clean main when the agent errors", async () => {

@@ -15,8 +15,10 @@ Rules:
   assert on the result with expect(). Ids in comments, skipped tests and fixed values do not count.
 - Never delete, skip or weaken an existing test. Change an existing test file only if the ticket changes
   the behaviour it checks: such a run is held for a person to review.
-- You may not change: factory/, scripts/, runs/, CLAUDE.md, the "scripts" in package.json, or the
-  lint, TypeScript and test configuration. The runner undoes such changes.
+- You may not change: factory/, scripts/, runs/, tickets/, any CLAUDE.md or AGENTS.md, .env files,
+  node_modules/, the "scripts" in package.json, or the lint, TypeScript and test configuration.
+  Changing or trying to write one of them fails the whole run.
+- Add a package only if the ticket cannot be done without it: the run is then held for review.
 - Do not commit. You may run npm, npx and read-only git commands. The runner runs `npm run verify`
   after you finish.
 

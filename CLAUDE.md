@@ -29,8 +29,8 @@ unfamiliar API.
 2. **No real data.** No real people, customers or credentials. Use `example.com` addresses.
 3. **Stay within the ticket.** No unrelated refactoring, upgrades or features. Add a dependency only if the
    ticket cannot reasonably be done without it, and say so.
-4. **Always add tests** in `tests/`, one or more for every acceptance criterion, named `AC1: ...`, `AC2: ...`.
-   Do not delete or weaken existing tests.
+4. **Always add tests** in new files under `tests/`, one or more for every acceptance criterion, titled
+   `AC1: ...`, `AC2: ...`, each asserting on the code. Do not delete, skip or weaken existing tests.
 5. **Both languages.** Every user-facing text exists in English and German. Interface text goes in `i18n.ts`.
 6. **Services are server-side.** Never import them into a `"use client"` component; only their types.
 7. **Writes go to `.data/`** through `app/lib/services/store.ts`. Never edit `mocks/` from running code.

@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 import ts from "typescript";
-import { git } from "./lib.ts";
+import { git, safeEnv } from "./lib.ts";
 
 export interface TestCase {
   /** describe and test titles, joined as Vitest reports them. */
@@ -172,7 +172,7 @@ export const runVitest: RunTests = async (root, files) => {
     const report = path.join(output, "results.json");
     spawnSync(process.execPath, [path.join(dir, "node_modules", "vitest", "vitest.mjs"), "run", "--reporter=json", `--outputFile=${report}`, ...files], {
       cwd: real,
-      env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
+      env: { ...safeEnv("verify"), NO_COLOR: "1", FORCE_COLOR: "0" },
       timeout: 5 * 60_000,
     });
     if (!existsSync(report)) return [];

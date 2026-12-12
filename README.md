@@ -3,7 +3,7 @@
 A ticket goes in as plain text. Out comes a tested change to a demo industrial power-supply website, or a clear
 explanation of why it cannot be done and what would be needed.
 
-Everything outside the website is a local stand-in with invented data. Nothing is sent to real systems.
+Everything outside the website is a local stand-in with invented data. No real system is configured or connected.
 
 ## Setup
 
@@ -25,13 +25,24 @@ To look at the website: `npm run dev`, then open http://localhost:3000.
 ## Run a ticket
 
 1. Write the ticket as plain text in `tickets/<name>.md`.
-2. On the `main` branch, with everything else committed, run:
+2. On the `main` branch, run the command below. Everything must be committed, except other tickets waiting in
+   `tickets/`: each run takes exactly one ticket and leaves the others alone.
 
 ```bash
 npm run factory -- tickets/<name>.md
 ```
 
 3. Read `runs/<id>/report.md`. `runs/summary.md` lists all runs.
+
+| Outcome | Meaning | Exit code |
+|---|---|---|
+| done | Checks passed; merged into `main` | 0 |
+| needs-review | Checks passed, but an existing test or a dependency changed. Not merged; the report gives the command to accept it | 2 |
+| not-feasible | Nothing built; the report says why | 0 |
+| failed | Not merged; the code stays on `ticket/<id>` | 1 |
+
+If a run is interrupted, the repository stays on the `ticket/<id>` branch: commit or discard the changes there,
+then `git switch main`.
 
 | File in `runs/<id>/` | Contents |
 |---|---|
@@ -61,9 +72,11 @@ flowchart TD
     TR -->|not feasible| NF[Report: why and what is needed]
     TR -->|feasible| P[Plan]
     P --> I[Implement and write tests]
-    I --> V{Runner: npm run verify<br>and criteria named in tests}
+    I --> V{Runner: npm run verify<br>and criteria tests executed}
     V -->|fails, fewer than 3 attempts| I
     V -->|passes| R[Report]
+    V -->|passes, existing test<br>or dependency changed| H[Report: needs review]
+    H --> REC
     V -->|fails 3 times| F[Report: failed, code stays on its branch]
     R --> M[Merge into main]
     NF --> M
@@ -74,16 +87,19 @@ Each stage is a separate headless `claude -p` call. Verification is run by the r
 
 ## Key decisions
 
-- **The runner judges, not the agent.** It runs the checks itself and undoes agent changes to the factory,
-  the npm scripts and the lint, type and test settings.
+- **The runner judges, not the agent.** It runs the checks and the acceptance tests itself. Removing or weakening
+  an existing test fails the run.
+- **Protected files are checked after every step.** A change to the factory, settings, `.env` files, instruction
+  files or `node_modules/` fails the run and is undone.
 - **Least access per stage.** Only the implement stage can edit files or run commands. No connectors (MCP)
   are loaded.
 - **Failures stay out of `main`.**
 
 All decisions, assumptions and limits: [DECISIONS.md](DECISIONS.md).
 
-**Safety:** this is not a sandbox. The implement stage can run `npm` and `npx`, and code started that way has
-your user account's rights. Run untrusted tickets in a virtual machine or container.
+**Safety:** this is not a sandbox. Claude's own tools are limited to the project, but `npm`, `npx` and the tests an
+agent writes run with your account's rights: they can read other files, use the network and push with Git. Changes
+to protected files are detected afterwards, not prevented. Run untrusted tickets in a virtual machine or container.
 
 ## Results
 

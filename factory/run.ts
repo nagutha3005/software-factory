@@ -1,21 +1,17 @@
 // Factory runner: npm run factory -- tickets/<file>.md
 import { existsSync } from "node:fs";
-import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { commitOnly, hashFile, preflight, stageOnly, status, ticketPathOf } from "./isolation.ts";
-import { claudeAgent, git, npmVerify, type Access, type Agent, type AgentResult, type Usage } from "./lib.ts";
+import { claudeAgent, git, npmCi, npmVerify, type Access, type Agent, type AgentResult, type Usage } from "./lib.ts";
 import { standInSection, usedStandIns } from "./standins.ts";
 import { assessTests, runVitest, type Assessment, type RunTests } from "./testcheck.ts";
+import { acceptDependencies, enforce, isProtected, snapshot, type Install } from "./workspace.ts";
 
 const MAX_ATTEMPTS = 3;
+const DEPENDENCIES = "Dependencies changed: check package.json and the lockfile before accepting.";
 const PROMPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
-
-/** Files that decide whether a run passes. The implement agent's changes to them are undone. */
-const PROTECTED = [
-  "factory", "scripts", "runs", ".claude", "CLAUDE.md", ".gitignore", ".gitattributes",
-  "vitest.config.ts", "eslint.config.mjs", "tsconfig.json", "playwright.config.ts",
-];
 
 export interface Triage {
   area: string;
@@ -37,6 +33,8 @@ export interface Options {
   verify: (root: string) => Promise<{ ok: boolean; log: string }>;
   /** Executes test files and reports each test. Vitest by default. */
   runTests?: RunTests;
+  /** Rebuilds node_modules. `npm ci` by default. */
+  install?: Install;
   now?: Date;
   say?: (message: string) => void;
 }
@@ -83,39 +81,6 @@ function slugOf(file: string): string {
   return path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "ticket";
 }
 
-/** Undoes changes to protected files and to the npm scripts. Returns what was undone. */
-async function restoreProtected(root: string, base: string, runDir: string): Promise<string[]> {
-  const changed = [
-    ...lines(git(root, "diff", "--name-only", "--no-renames", base, "--", ...PROTECTED)),
-    ...lines(git(root, "ls-files", "--others", "--exclude-standard", "--", ...PROTECTED)),
-  ].filter((file) => !file.startsWith(`${runDir}/`));
-  const known = new Set(lines(git(root, "ls-tree", "-r", "--name-only", base)));
-  const undone = new Set(changed);
-  for (const file of undone) {
-    if (known.has(file)) git(root, "checkout", base, "--", file);
-    else {
-      git(root, "rm", "--cached", "--ignore-unmatch", "-q", "--", file);
-      await rm(path.join(root, file), { force: true });
-    }
-  }
-
-  const pkgFile = path.join(root, "package.json");
-  const before = (JSON.parse(git(root, "show", `${base}:package.json`)) as { scripts?: unknown }).scripts;
-  let pkg: { scripts?: unknown };
-  try {
-    pkg = JSON.parse(await readFile(pkgFile, "utf8"));
-  } catch {
-    git(root, "checkout", base, "--", "package.json");
-    return [...undone, "package.json (was not valid JSON)"];
-  }
-  if (JSON.stringify(pkg.scripts) !== JSON.stringify(before)) {
-    pkg.scripts = before;
-    await writeFile(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
-    undone.add("package.json scripts");
-  }
-  return [...undone];
-}
-
 export async function runTicket(options: Options): Promise<{ id: string; outcome: Outcome }> {
   const { root, agent, verify, model, say = () => undefined } = options;
   const ticketPath = ticketPathOf(root, options.ticket);
@@ -137,26 +102,40 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
 
   const stages: Stage[] = [];
   const denied = new Set<string>();
-  const undone = new Set<string>();
   const save = (name: string, content: string) => writeFile(path.join(root, runDir, name), content.trimEnd() + "\n", "utf8");
   await save("ticket.md", ticket);
 
   /** Everything this run may commit: its changes, without the other waiting tickets. */
-  const ownFiles = () => status(root).map((entry) => entry.file).filter((file) => !waiting.has(file));
+  const ownFiles = () =>
+    status(root).map((entry) => entry.file).filter(
+      (file) => !waiting.has(file) && (file === ticketPath || file === "runs/summary.md" || !isProtected(file, runDir)),
+    );
 
-  /** Puts changed waiting tickets back and reports them. */
-  const restoreWaiting = async () => {
-    const changed = [...waiting].filter(([file, hash]) => hashFile(path.join(root, file)) !== hash).map(([file]) => file);
-    for (const file of changed) await writeFile(path.join(root, file), originals.get(file)!);
-    return changed;
+  // Protected files are recorded now and compared after every step that runs an agent or its code.
+  say("recording protected files ...");
+  const guard = await snapshot(root, runDir);
+  const install = options.install ?? npmCi;
+  const violations: string[] = [];
+  let newDependencies = false;
+
+  const protect = async (after: string) => {
+    violations.push(...(await enforce(root, guard, runDir, install)).map((line) => `${line} (after ${after})`));
+    if (violations.length) throw new Error(`Protected files were changed or targeted: ${violations.join("; ")}`);
   };
-  const originals = new Map(await Promise.all([...waiting.keys()].map(async (file) => [file, await readFile(path.join(root, file))] as const)));
+  /** Refused writes that aimed at a protected file. Writes outside the project are only recorded. */
+  const targeted = (files: string[]) =>
+    files.map((file) => path.relative(root, file).split(path.sep).join("/"))
+      .filter((file) => !file.startsWith("..") && !path.isAbsolute(file) && isProtected(file, runDir))
+      .map((file) => `attempted write (refused): ${file}`);
 
   async function call(stage: string, attempt: number, text: string, access: Access): Promise<AgentResult> {
     say(`${stage}${attempt > 1 ? ` (attempt ${attempt})` : ""} ...`);
     const result = await agent(text, access);
     stages.push({ stage, attempt, durationMs: result.durationMs, costUsd: result.costUsd, usage: result.usage });
     for (const command of result.denied) denied.add(command);
+    violations.push(...targeted(result.deniedWrites ?? []));
+    if (access === "implement") newDependencies = (await acceptDependencies(root, guard, runDir, install)) || newDependencies;
+    await protect(`${stage} stage`);
     if (result.error) throw new Error(`${stage} stage failed: ${result.error}`);
     return result;
   }
@@ -205,15 +184,13 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
       while (attempts < MAX_ATTEMPTS && outcome === "failed") {
         attempts++;
         await call("implement", attempts, await prompt("implement", { TICKET: ticket, CRITERIA: criteria, PLAN: plan, FEEDBACK: feedback }), "implement");
-        const touched = await restoreWaiting();
-        if (touched.length) throw new Error(`The agent changed other waiting tickets (restored): ${touched.join(", ")}`);
-        const reverted = await restoreProtected(root, base, runDir);
-        for (const file of reverted) undone.add(file);
-
         say(`verify (attempt ${attempts}) ...`);
         const started = Date.now();
         const checked = await verify(root);
+        await protect("verify");
         assessment = await assessTests(root, base, triage.acceptance_criteria.length, options.runTests ?? runVitest);
+        await protect("acceptance tests");
+        if (newDependencies && !assessment.review.includes(DEPENDENCIES)) assessment.review.push(DEPENDENCIES);
         stages.push({ stage: "verify", attempt: attempts, durationMs: Date.now() - started, costUsd: 0 });
 
         const problems = [...(checked.ok ? [] : ["`npm run verify` failed."]), ...assessment.failures];
@@ -225,7 +202,6 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
           failure = problems.join(" ");
           feedback = [
             `Attempt ${attempts} was rejected: ${failure}`,
-            reverted.length ? `Your changes to these protected files were undone: ${reverted.join(", ")}` : "",
             "Your earlier changes are still in the working tree. Fix the problem.",
             "End of the verify log:",
             "```",
@@ -266,13 +242,15 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         `## Acceptance verification\n\n${bullets(acceptance)}`,
         `## How it was checked\n\n${results}\nFull log: [verify.log](verify.log). Browser tests are not part of verify.`,
         `## Changed files\n\n\`\`\`\n${changes || "(none)"}\n\`\`\``,
-        undone.size ? `## Changes the runner undid\n\n${bullets([...undone])}` : "",
         denied.size ? `## Commands the agent was refused\n\n${bullets([...denied])}` : "",
       ].filter(Boolean).join("\n\n"));
     }
   } catch (error) {
     outcome = "failed";
-    await save("report.md", `# Run ${id} stopped\n\n**Outcome: failed.** ${(error as Error).message}\n\nAny partial work is on branch \`${branch}\`; nothing was merged.`);
+    const blocked = violations.length
+      ? `\n\n## Protected files\n\nThe run was stopped. Changes were undone unless marked otherwise.\n\n${bullets(violations)}`
+      : "";
+    await save("report.md", `# Run ${id} stopped\n\n**Outcome: failed.** ${(error as Error).message}${blocked}\n\nAny partial work is on branch \`${branch}\`; nothing was merged.`);
   }
 
   // metrics and summary
@@ -288,7 +266,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
     },
   };
   const time = `${(total.durationMs / 1000).toFixed(1)}s`;
-  await save("metrics.json", JSON.stringify({ id, ticket: ticketPath, model, outcome, attempts, acceptance: assessment?.criteria ?? [], stages, total }, null, 2));
+  await save("metrics.json", JSON.stringify({ id, ticket: ticketPath, model, outcome, attempts, acceptance: assessment?.criteria ?? [], violations, stages, total }, null, 2));
   const summary = path.join(root, "runs/summary.md");
   if (!existsSync(summary)) {
     await writeFile(summary, "# Runs\n\n| Run | Ticket | Area | Outcome | Attempts | Time | Cost (USD) |\n|---|---|---|---|---|---|---|\n");
@@ -297,7 +275,8 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
 
   // git: commit on the ticket branch; merge unless the run failed
   const title = `ticket ${id}: ${(triage?.summary ?? "run failed").replace(/\s+/g, " ").slice(0, 80)}`;
-  await restoreWaiting();
+  const moved = [...waiting].filter(([file, hash]) => hashFile(path.join(root, file)) !== hash).map(([file]) => file);
+  if (moved.length) throw new Error(`Waiting tickets changed during the run; nothing was committed: ${moved.join(", ")}`);
   commitOnly(root, ownFiles(), `${title} (${outcome})`);
   git(root, "switch", "-q", "main");
   if (outcome === "failed" || outcome === "needs-review") {
