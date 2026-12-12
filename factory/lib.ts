@@ -1,5 +1,9 @@
 // Process, git and Claude Code helpers for the factory runner.
 import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { claudeConfigDir, signInSettings } from "./signin.ts";
 
 export interface Usage {
   inputTokens: number;
@@ -29,7 +33,7 @@ const TOOLS: Record<Access, { available: string; allowed: string[] }> = {
   },
 };
 
-export function claudeArgs(model: string, access: Access): string[] {
+export function claudeArgs(model: string, access: Access, settingsFile?: string): string[] {
   const { available, allowed } = TOOLS[access];
   return [
     "-p",
@@ -42,6 +46,7 @@ export function claudeArgs(model: string, access: Access): string[] {
     "--strict-mcp-config",
     "--setting-sources", "project",
     "--no-session-persistence",
+    ...(settingsFile ? ["--settings", settingsFile] : []),
   ];
 }
 
@@ -105,12 +110,19 @@ function shell(command: string, cwd: string, input: string, timeoutMs: number, e
 }
 
 /** One headless Claude Code call. The prompt goes through stdin, so its length and quoting do not matter. */
-export function claudeAgent(root: string, model: string): Agent {
+export function claudeAgent(root: string, model: string, configDir = claudeConfigDir()): Agent {
   if (!/^[\w.[\]-]+$/.test(model)) throw new Error(`Invalid FACTORY_MODEL: ${model}`);
   return async (prompt, access) => {
-    const command = ["claude", ...claudeArgs(model, access).map((arg) => `"${arg}"`)].join(" ");
+    // The sign-in entries go into a private temporary file, outside the project, removed after the call.
+    const signIn = signInSettings(configDir);
+    const temp = signIn ? mkdtempSync(path.join(tmpdir(), "factory-signin-")) : undefined;
+    const settingsFile = temp && path.join(temp, "settings.json");
+    if (settingsFile) writeFileSync(settingsFile, JSON.stringify(signIn), { mode: 0o600 });
+    const command = ["claude", ...claudeArgs(model, access, settingsFile).map((arg) => `"${arg}"`)].join(" ");
     const started = Date.now();
-    const run = await shell(command, root, prompt, 20 * 60_000);
+    const run = await shell(command, root, prompt, 20 * 60_000).finally(() => {
+      if (temp) rmSync(temp, { recursive: true, force: true });
+    });
     try {
       return parseAgentOutput(run.stdout);
     } catch {

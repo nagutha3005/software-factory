@@ -24,6 +24,8 @@ unfamiliar API.
 
 1. **Mocks only.** Get data through `app/lib/services/`. Never call a real or paid service, never send anything
    outside (no email, webhooks or analytics), and load no external scripts, fonts or images.
+   A system with no stand-in yet gets one in `app/lib/services/<name>.ts`, headed "LOCAL STAND-IN – replace
+   with real system".
 2. **No real data.** No real people, customers or credentials. Use `example.com` addresses.
 3. **Stay within the ticket.** No unrelated refactoring, upgrades or features. Add a dependency only if the
    ticket cannot reasonably be done without it, and say so.

@@ -13,7 +13,9 @@
 | Prompt sent on standard input | Avoids command-length and quoting problems on Windows |
 | `--permission-mode dontAsk`, explicit tool list | Anything not allowed is refused without a question (Claude Code still permits some harmless read-only commands) |
 | `--strict-mcp-config` | No connectors, so a run cannot reach mail, chat or other accounts |
-| `--setting-sources project` | A user's personal permission rules cannot widen the agent's access. Personal settings are ignored in general, including any set there for proxies or model providers |
+| `--setting-sources project` | A user's personal permission rules cannot widen the agent's access |
+| Only sign-in entries of personal settings are passed on (`factory/signin.ts`) | Users who sign in with an API key helper, a model provider or a proxy still can; permissions and hooks are not copied |
+| The runner adds "Local stand-ins used" to reports from the changed files | Fake systems are always named, without relying on the agent |
 | Agent gets read-only git; the runner branches, commits and merges | Predictable history, and nothing is pushed |
 | The runner runs `npm run verify` | A pass does not depend on what the agent says |
 | `verify` also runs a production build | Catches errors that lint, typecheck and tests miss, at the cost of some time |

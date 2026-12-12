@@ -4,6 +4,7 @@ import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { claudeAgent, git, npmVerify, type Access, type Agent, type AgentResult, type Usage } from "./lib.ts";
+import { standInSection, usedStandIns } from "./standins.ts";
 
 const MAX_ATTEMPTS = 3;
 const PROMPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
@@ -177,6 +178,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         `**Outcome: not feasible** (area ${triage.area}). Nothing was built.`,
         `## Why\n\n${triage.reason || "No reason given."}`,
         `## What is needed\n\n${bullets(triage.needed)}`,
+        "## Local stand-ins\n\nProduct data, CRM, ERP, login and documents in this project are local stand-ins with invented data. No real system is connected.",
       ].join("\n\n"));
     } else {
       const criteria = triage.acceptance_criteria.map((text, i) => `AC${i + 1}: ${text}`).join("\n");
@@ -241,6 +243,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         `# ${triage.summary}`,
         `**Outcome: ${outcome}** (area ${triage.area})`,
         story,
+        standInSection(usedStandIns(root, lines(git(root, "diff", "--cached", "--name-only", "--no-renames", base)))),
         `## Acceptance criteria\n\n${bullets(criteria.split("\n"))}`,
         `## How it was checked\n\n${results}\nFull log: [verify.log](verify.log). Browser tests are not part of verify.`,
         `## Changed files\n\n\`\`\`\n${changes || "(none)"}\n\`\`\``,

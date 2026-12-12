@@ -6,6 +6,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { claudeArgs, git, parseAgentOutput, type Agent, type AgentResult } from "@/factory/lib";
 import { parseTriage, runTicket, uncoveredCriteria } from "@/factory/run";
+import { signInSettings } from "@/factory/signin";
+import { standInSection, usedStandIns } from "@/factory/standins";
 
 const usage = { inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4 };
 const answer = (text: string): AgentResult => ({ text, durationMs: 100, costUsd: 0.01, usage, denied: [] });
@@ -64,6 +66,17 @@ describe("factory runner", { timeout: 60_000 }, () => {
     expect(metrics.stages.map((s: { stage: string }) => s.stage)).toEqual(["triage", "plan", "implement", "verify", "report"]);
     expect(metrics.total.costUsd).toBeCloseTo(0.04);
     expect(await get("runs/summary.md")).toContain(id);
+    expect(await get(`runs/${id}/report.md`)).toContain("## Local stand-ins used\n\n- None");
+  });
+
+  it("names the stand-ins a run uses in its report", async () => {
+    const implement = async () => {
+      await goodImplement();
+      await put("app/lib/services/crm.ts", "export const createLead = 1;\n");
+      await put("app/quote/page.tsx", 'import { createLead } from "@/app/lib/services/crm";\n');
+    };
+    const { id } = await run(fakeAgent(implement));
+    expect(await get(`runs/${id}/report.md`)).toContain("- CRM: leads are saved to a local file");
   });
 
   it("stops after triage when the ticket is not feasible", async () => {
@@ -126,6 +139,31 @@ describe("factory helpers", () => {
     expect(parseTriage(`Here:\n\`\`\`json\n${JSON.stringify(triage)}\n\`\`\``).area).toBe("01");
     expect(() => parseTriage('{"area":"11"}')).toThrow("area");
     expect(() => parseTriage("no json")).toThrow();
+  });
+
+  it("finds stand-ins through imports and mock data, ignoring type-only imports", async () => {
+    await put("app/lib/services/pim.ts", "export const listProducts = 1;\n");
+    await put("app/lib/services/erp.ts", "export const getPrice = 1;\n");
+    await put("app/lib/list.ts", 'export { listProducts } from "./services/pim";\n');
+    await put("app/page.tsx", 'import { listProducts } from "@/app/lib/list";\nimport type { Price } from "@/app/lib/services/erp";\n');
+    expect(usedStandIns(root, ["app/page.tsx", "mocks/documents/index.json"])).toEqual(["docs", "pim"]);
+    expect(standInSection(["payment"])).toContain("payment: a local stand-in");
+  });
+
+  it("passes on sign-in settings only, never permissions", async () => {
+    await put("config/settings.json", JSON.stringify({
+      apiKeyHelper: "helper",
+      permissions: { allow: ["Bash(*)"] },
+      hooks: { PreToolUse: [] },
+      env: { ANTHROPIC_BASE_URL: "http://example.com", CLAUDE_CODE_USE_BEDROCK: "1", DEBUG: "1" },
+    }));
+    expect(signInSettings(path.join(root, "config"))).toEqual({
+      apiKeyHelper: "helper",
+      env: { ANTHROPIC_BASE_URL: "http://example.com", CLAUDE_CODE_USE_BEDROCK: "1" },
+    });
+    expect(signInSettings(path.join(root, "missing"))).toBeNull();
+    expect(claudeArgs("sonnet", "read", "s.json").slice(-2)).toEqual(["--settings", "s.json"]);
+    expect(claudeArgs("sonnet", "read")).not.toContain("--settings");
   });
 
   it("keeps refused commands to one line", () => {

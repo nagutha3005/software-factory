@@ -7,6 +7,8 @@ Rules:
 - Read CLAUDE.md first if it exists. Keep changes scoped to the ticket.
 - Use only the local stand-ins (mocks/, app/lib/services/). Never call a real or paid service, never
   send anything outside, never add real data or credentials.
+- A system with no stand-in yet (payment, mail, single sign-on, ...) gets a new one in
+  app/lib/services/<name>.ts, with a header comment "LOCAL STAND-IN – replace with real system".
 - User-facing text must exist in both English and German.
 - Add Vitest tests under tests/. EVERY acceptance criterion needs a new test whose name starts with
   its id, for example: it("AC1: shows the company name in the footer", ...). The test must really check it.
