@@ -33,8 +33,7 @@ export async function makeRepo(): Promise<Repo> {
   git(root, "config", "user.email", "test@example.com");
   git(root, "config", "core.autocrlf", "false");
   await put("package.json", JSON.stringify({ type: "module", scripts: { verify: "real" } }, null, 2) + "\n");
-  await put("vitest.config.mjs", 'export default { test: { include: ["tests/**/*.test.ts"] } };\n');
-  await put("vitest.config.ts", "// real\n");
+  await put("vitest.config.ts", "export default {}; // real\n");
   await put(".gitignore", "node_modules/\n.env\n.env.*\n");
   await put("tests/old.test.ts", OLD_TEST);
   git(root, "add", "-A");

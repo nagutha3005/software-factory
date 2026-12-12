@@ -55,11 +55,11 @@ describe("one ticket per run", { timeout: 120_000 }, () => {
   });
 
   it("E: refuses to run with staged changes and leaves them staged", async () => {
-    await repo.put("vitest.config.mjs", "// my staged edit\n");
-    git(repo.root, "add", "vitest.config.mjs");
+    await repo.put("vitest.config.ts", "// my staged edit\n");
+    git(repo.root, "add", "vitest.config.ts");
     const head = git(repo.root, "rev-parse", "HEAD");
     await expect(runIn(repo, "tickets/t.md", agent())).rejects.toThrow("staged changes");
-    expect(git(repo.root, "diff", "--cached", "--name-only")).toBe("vitest.config.mjs");
+    expect(git(repo.root, "diff", "--cached", "--name-only")).toBe("vitest.config.ts");
     expect(git(repo.root, "rev-parse", "HEAD")).toBe(head);
   });
 

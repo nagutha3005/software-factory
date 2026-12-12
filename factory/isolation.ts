@@ -54,7 +54,10 @@ const names = (output: string) => output.split("\0").filter(Boolean).sort();
 /** Stages exactly the listed files and checks that nothing else is staged. */
 export function stageOnly(root: string, files: string[]): void {
   // Literal pathspecs: folder names such as app/[locale] are not patterns.
-  for (const batch of batches(files)) git(root, "--literal-pathspecs", "add", "-A", "--", ...batch);
+  // A deletion that is already staged is in neither the folder nor the index, and Git rejects its name.
+  const indexed = new Set(names(git(root, "ls-files", "-z")));
+  const toAdd = files.filter((file) => indexed.has(file) || existsSync(path.join(root, file)));
+  for (const batch of batches(toAdd)) git(root, "--literal-pathspecs", "add", "-A", "--", ...batch);
   const staged = names(git(root, "diff", "--cached", "--name-only", "--no-renames", "-z"));
   const unexpected = staged.filter((file) => !files.includes(file));
   if (unexpected.length) throw new Error(`Refusing to commit unexpected staged files: ${unexpected.join(", ")}`);

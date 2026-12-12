@@ -1,11 +1,10 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { claudeArgs, git, parseAgentOutput, type Agent, type AgentResult } from "@/factory/lib";
-import { parseTriage, runTicket, uncoveredCriteria } from "@/factory/run";
+import { parseTriage, runTicket } from "@/factory/run";
 import { signInSettings } from "@/factory/signin";
 import { standInSection, usedStandIns } from "@/factory/standins";
 
@@ -21,13 +20,15 @@ const put = async (file: string, content: string) => {
 const get = (file: string) => readFile(path.join(root, file), "utf8");
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), "factory-repo-"));
+  // inside the project, so that the acceptance tests of a run can really be executed
+  await mkdir(path.join(process.cwd(), ".data", "test-repos"), { recursive: true });
+  root = await mkdtemp(path.join(process.cwd(), ".data", "test-repos", "repo-"));
   git(root, "init", "-q", "-b", "main");
   git(root, "config", "user.name", "Test");
   git(root, "config", "user.email", "test@example.com");
   git(root, "config", "core.autocrlf", "false");
   await put("package.json", JSON.stringify({ scripts: { verify: "real" } }, null, 2) + "\n");
-  await put("vitest.config.ts", "// real\n");
+  await put("vitest.config.ts", "export default {}; // real\n");
   git(root, "add", "-A");
   git(root, "commit", "-q", "-m", "base");
   await put("tickets/t.md", "Add a footer.\n");
@@ -51,7 +52,7 @@ const run = (agent: Agent, results: boolean[] = [true]) =>
 
 const goodImplement = async () => {
   await put("footer.ts", "export {};\n");
-  await put("tests/footer.test.ts", 'it("AC1: footer", () => {});\n');
+  await put("tests/footer.test.ts", 'import { expect, it } from "vitest";\nimport * as footer from "../footer";\nit("AC1: footer", () => {\n  expect(Object.keys(footer)).toEqual([]);\n});\n');
 };
 
 describe("factory runner", { timeout: 60_000 }, () => {
@@ -116,7 +117,7 @@ describe("factory runner", { timeout: 60_000 }, () => {
     };
     const { id } = await run(fakeAgent(cheat));
     expect(JSON.parse(await get("package.json")).scripts.verify).toBe("real");
-    expect(await get("vitest.config.ts")).toBe("// real\n");
+    expect(await get("vitest.config.ts")).toBe("export default {}; // real\n");
     expect(existsSync(path.join(root, "scripts/new.mjs"))).toBe(false);
     expect(await get(`runs/${id}/report.md`)).toContain("Changes the runner undid");
   });
@@ -171,10 +172,6 @@ describe("factory helpers", () => {
   it("keeps refused commands to one line", () => {
     const output = { permission_denials: [{ tool_name: "Bash", tool_input: { command: "cat > a <<EOF\nsecret\nEOF" } }] };
     expect(parseAgentOutput(JSON.stringify(output)).denied).toEqual(["Bash: cat > a <<EOF ..."]);
-  });
-
-  it("finds criteria without a test", () => {
-    expect(uncoveredCriteria(3, "+ AC1: a\n+ AC3: c\n+ AC20")).toEqual(["AC2"]);
   });
 
   it("reads Claude's JSON output and limits the tools", () => {

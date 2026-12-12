@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { commitOnly, hashFile, preflight, stageOnly, status, ticketPathOf } from "./isolation.ts";
 import { claudeAgent, git, npmVerify, type Access, type Agent, type AgentResult, type Usage } from "./lib.ts";
 import { standInSection, usedStandIns } from "./standins.ts";
+import { assessTests, runVitest, type Assessment, type RunTests } from "./testcheck.ts";
 
 const MAX_ATTEMPTS = 3;
 const PROMPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
@@ -26,7 +27,7 @@ export interface Triage {
   needed: string[];
 }
 
-export type Outcome = "done" | "not-feasible" | "failed";
+export type Outcome = "done" | "needs-review" | "not-feasible" | "failed";
 
 export interface Options {
   root: string;
@@ -34,6 +35,8 @@ export interface Options {
   model: string;
   agent: Agent;
   verify: (root: string) => Promise<{ ok: boolean; log: string }>;
+  /** Executes test files and reports each test. Vitest by default. */
+  runTests?: RunTests;
   now?: Date;
   say?: (message: string) => void;
 }
@@ -66,11 +69,6 @@ export function parseTriage(text: string): Triage {
     reason: typeof t.reason === "string" ? t.reason : "",
     needed: strings(t.needed) ? t.needed : [],
   };
-}
-
-/** Criteria ids (AC1, AC2, …) that no added test line mentions. */
-export function uncoveredCriteria(count: number, addedTestLines: string): string[] {
-  return Array.from({ length: count }, (_, i) => `AC${i + 1}`).filter((id) => !new RegExp(`\\b${id}\\b`).test(addedTestLines));
 }
 
 async function prompt(name: string, values: Record<string, string>): Promise<string> {
@@ -166,6 +164,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
   let triage: Triage | undefined;
   let outcome: Outcome = "failed";
   let attempts = 0;
+  let assessment: Assessment | undefined;
 
   try {
     // 1. triage (one retry if the answer is not usable JSON)
@@ -203,7 +202,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
       const log: string[] = [];
       let feedback = "This is the first attempt.";
       let failure = "";
-      while (attempts < MAX_ATTEMPTS && outcome !== "done") {
+      while (attempts < MAX_ATTEMPTS && outcome === "failed") {
         attempts++;
         await call("implement", attempts, await prompt("implement", { TICKET: ticket, CRITERIA: criteria, PLAN: plan, FEEDBACK: feedback }), "implement");
         const touched = await restoreWaiting();
@@ -214,19 +213,14 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         say(`verify (attempt ${attempts}) ...`);
         const started = Date.now();
         const checked = await verify(root);
+        assessment = await assessTests(root, base, triage.acceptance_criteria.length, options.runTests ?? runVitest);
         stages.push({ stage: "verify", attempt: attempts, durationMs: Date.now() - started, costUsd: 0 });
 
-        stageOnly(root, ownFiles());
-        const added = lines(git(root, "diff", "--cached", "-U0", base, "--", "tests")).filter((l) => l.startsWith("+")).join("\n");
-        const missing = uncoveredCriteria(triage.acceptance_criteria.length, added);
-        const problems = [
-          ...(checked.ok ? [] : ["`npm run verify` failed."]),
-          ...(missing.length ? [`No new test under tests/ names ${missing.join(", ")}.`] : []),
-        ];
+        const problems = [...(checked.ok ? [] : ["`npm run verify` failed."]), ...assessment.failures];
         log.push(`=== attempt ${attempts}: ${problems.join(" ") || "passed"}`, checked.log);
         await save("verify.log", log.join("\n"));
 
-        if (!problems.length) outcome = "done";
+        if (!problems.length) outcome = assessment.review.length ? "needs-review" : "done";
         else {
           failure = problems.join(" ");
           feedback = [
@@ -242,10 +236,19 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
       }
 
       // 6. report: the facts come from the runner, the description from the agent
+      stageOnly(root, ownFiles());
       const changes = git(root, "diff", "--cached", "--name-status", base, "--", ".", `:(exclude)${runDir}`);
-      const results = outcome === "done"
-        ? `\`npm run verify\` passed on attempt ${attempts} of ${MAX_ATTEMPTS}, run by the runner. Every criterion is named in a new test.`
-        : `**Failed after ${attempts} attempts.** ${failure} The code is on branch \`${branch}\` and was **not** merged.`;
+      const passed = `\`npm run verify\` passed on attempt ${attempts} of ${MAX_ATTEMPTS}, run by the runner.`;
+      const results = {
+        done: passed,
+        "needs-review": `${passed} The change needs a person, so it was **not** merged. It is on branch \`${branch}\`; to accept it: \`git merge --no-ff ${branch}\`.`,
+        failed: `**Failed after ${attempts} attempts.** ${failure} The code is on branch \`${branch}\` and was **not** merged.`,
+        "not-feasible": "",
+      }[outcome];
+      const acceptance = (assessment?.criteria ?? []).map((criterion) =>
+        criterion.passed
+          ? `${criterion.id}: test passed; whether it proves the criterion needs manual review. ${criterion.tests.join("; ")}`
+          : `${criterion.id}: **not verified**`);
       let story: string;
       try {
         const values = { TICKET: ticket, CRITERIA: criteria, PLAN: plan, RESULTS: results, CHANGES: changes || "(none)" };
@@ -259,6 +262,8 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
         story,
         standInSection(usedStandIns(root, lines(git(root, "diff", "--cached", "--name-only", "--no-renames", base)))),
         `## Acceptance criteria\n\n${bullets(criteria.split("\n"))}`,
+        assessment?.review.length ? `## Needs review\n\n${bullets(assessment.review)}` : "",
+        `## Acceptance verification\n\n${bullets(acceptance)}`,
         `## How it was checked\n\n${results}\nFull log: [verify.log](verify.log). Browser tests are not part of verify.`,
         `## Changed files\n\n\`\`\`\n${changes || "(none)"}\n\`\`\``,
         undone.size ? `## Changes the runner undid\n\n${bullets([...undone])}` : "",
@@ -283,7 +288,7 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
     },
   };
   const time = `${(total.durationMs / 1000).toFixed(1)}s`;
-  await save("metrics.json", JSON.stringify({ id, ticket: ticketPath, model, outcome, attempts, stages, total }, null, 2));
+  await save("metrics.json", JSON.stringify({ id, ticket: ticketPath, model, outcome, attempts, acceptance: assessment?.criteria ?? [], stages, total }, null, 2));
   const summary = path.join(root, "runs/summary.md");
   if (!existsSync(summary)) {
     await writeFile(summary, "# Runs\n\n| Run | Ticket | Area | Outcome | Attempts | Time | Cost (USD) |\n|---|---|---|---|---|---|---|\n");
@@ -295,9 +300,9 @@ export async function runTicket(options: Options): Promise<{ id: string; outcome
   await restoreWaiting();
   commitOnly(root, ownFiles(), `${title} (${outcome})`);
   git(root, "switch", "-q", "main");
-  if (outcome === "failed") {
+  if (outcome === "failed" || outcome === "needs-review") {
     git(root, "checkout", branch, "--", runDir, "runs/summary.md", ticketPath);
-    commitOnly(root, ownFiles(), `${title} (failed, code kept on ${branch})`);
+    commitOnly(root, ownFiles(), `${title} (${outcome}, code kept on ${branch})`);
   } else {
     git(root, "merge", "-q", "--no-ff", "-m", `Merge ${branch} (${outcome})`, branch);
   }
@@ -320,7 +325,7 @@ async function main() {
     verify: npmVerify,
     say: (message) => console.log(`[factory] ${message}`),
   });
-  process.exitCode = outcome === "failed" ? 1 : 0;
+  process.exitCode = outcome === "failed" ? 1 : outcome === "needs-review" ? 2 : 0;
 }
 
 // Run only when started directly, not when a test imports this file.

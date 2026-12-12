@@ -10,9 +10,11 @@ Rules:
 - A system with no stand-in yet (payment, mail, single sign-on, ...) gets a new one in
   app/lib/services/<name>.ts, with a header comment "LOCAL STAND-IN – replace with real system".
 - User-facing text must exist in both English and German.
-- Add Vitest tests under tests/. EVERY acceptance criterion needs a new test whose name starts with
-  its id, for example: it("AC1: shows the company name in the footer", ...). The test must really check it.
-- Do not delete or weaken existing tests.
+- Add Vitest tests in NEW files under tests/. EVERY acceptance criterion needs a test whose title starts
+  with its id, for example: it("AC1: shows the company name in the footer", ...). It must call the code and
+  assert on the result with expect(). Ids in comments, skipped tests and fixed values do not count.
+- Never delete, skip or weaken an existing test. Change an existing test file only if the ticket changes
+  the behaviour it checks: such a run is held for a person to review.
 - You may not change: factory/, scripts/, runs/, CLAUDE.md, the "scripts" in package.json, or the
   lint, TypeScript and test configuration. The runner undoes such changes.
 - Do not commit. You may run npm, npx and read-only git commands. The runner runs `npm run verify`
