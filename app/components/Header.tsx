@@ -14,6 +14,7 @@ export function Header({ locale }: { locale: Locale }) {
               { href: `/${locale}`, label: t.home },
               { href: `/${locale}/products`, label: t.products },
               { href: `/${locale}/downloads`, label: t.downloads },
+              { href: `/${locale}/about`, label: t.aboutUs },
               { href: `/${locale}/quote`, label: t.requestQuote },
             ]}
           />

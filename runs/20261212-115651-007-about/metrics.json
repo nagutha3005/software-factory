@@ -1,0 +1,104 @@
+{
+  "id": "20261212-115651-007-about",
+  "ticket": "tickets/007-about.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "acceptance": [
+    {
+      "id": "AC1",
+      "passed": true,
+      "tests": [
+        "About us AC1: shows the English heading and company text (tests/about.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC2",
+      "passed": true,
+      "tests": [
+        "About us AC2: shows the German heading and company text (tests/about.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC3",
+      "passed": true,
+      "tests": [
+        "About us AC3: links the English page in the main navigation (tests/about.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC4",
+      "passed": true,
+      "tests": [
+        "About us AC4: links the German page in the main navigation (tests/about.test.tsx)"
+      ]
+    }
+  ],
+  "violations": [],
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 10042,
+      "costUsd": 0.04119009999999999,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 802,
+        "cacheReadTokens": 23541,
+        "cacheWriteTokens": 7701
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 17263,
+      "costUsd": 0.0754765,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 2391,
+        "cacheReadTokens": 38065,
+        "cacheWriteTokens": 11936
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 88531,
+      "costUsd": 0.0908998,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 2790,
+        "cacheReadTokens": 53278,
+        "cacheWriteTokens": 14414
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 90544,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 10336,
+      "costUsd": 0.0462752,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 1249,
+        "cacheReadTokens": 23652,
+        "cacheWriteTokens": 7852
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 216716,
+    "costUsd": 0.2538416,
+    "usage": {
+      "inputTokens": 28,
+      "outputTokens": 7232,
+      "cacheReadTokens": 138536,
+      "cacheWriteTokens": 41903
+    }
+  }
+}
