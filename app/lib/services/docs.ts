@@ -12,6 +12,8 @@ export interface ProductDocument {
   title: string;
   access: "public" | "customer";
   file: string;
+  /** Positive whole number; a higher number is a newer version. */
+  version: number;
 }
 
 export async function listDocuments(filter: { productSlug?: string; language?: Locale } = {}): Promise<ProductDocument[]> {
@@ -25,6 +27,20 @@ export async function listDocuments(filter: { productSlug?: string; language?: L
 
 export async function getDocument(id: string): Promise<ProductDocument | undefined> {
   return (await listDocuments()).find((doc) => doc.id === id);
+}
+
+/** The highest-version public datasheet of a product in one language. Safe to show to anyone. */
+export async function latestPublicDatasheet(productSlug: string, language: Locale): Promise<ProductDocument | undefined> {
+  // Compared directly: listDocuments() ignores an empty slug instead of matching nothing.
+  return (await listDocuments())
+    .filter(
+      (doc) =>
+        doc.productSlug === productSlug &&
+        doc.language === language &&
+        doc.type === "datasheet" &&
+        doc.access === "public",
+    )
+    .sort((a, b) => b.version - a.version)[0];
 }
 
 /** Text of a document. The path comes from the index, never from the caller. */

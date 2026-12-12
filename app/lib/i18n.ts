@@ -43,6 +43,11 @@ const en = {
   errorMessage: "Please enter a message.",
   errorConsent: "Please give your consent so that we can handle your request.",
   errorTooLong: "This text is too long.",
+  downloads: "Downloads",
+  downloadsIntro: "The latest datasheets for our products. The links stay the same when a datasheet is updated.",
+  datasheet: "Datasheet",
+  languageNames: { en: "English", de: "German" },
+  noDatasheets: "No datasheets are available at the moment.",
   countryNames: {
     DE: "Germany",
     AT: "Austria",
@@ -103,6 +108,11 @@ const de: Dictionary = {
   errorMessage: "Bitte geben Sie eine Nachricht ein.",
   errorConsent: "Bitte erteilen Sie Ihre Einwilligung, damit wir Ihre Anfrage bearbeiten können.",
   errorTooLong: "Dieser Text ist zu lang.",
+  downloads: "Downloads",
+  downloadsIntro: "Die aktuellen Datenblätter unserer Produkte. Die Links bleiben gleich, wenn ein Datenblatt aktualisiert wird.",
+  datasheet: "Datenblatt",
+  languageNames: { en: "Englisch", de: "Deutsch" },
+  noDatasheets: "Zurzeit sind keine Datenblätter verfügbar.",
   countryNames: {
     DE: "Deutschland",
     AT: "Österreich",
