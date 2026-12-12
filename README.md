@@ -78,11 +78,16 @@ your user account's rights. Run untrusted tickets in a virtual machine or contai
 
 ## Results
 
-To be filled in after the ticket runs.
+Runs of our own tickets with the `sonnet` model. Cost is what Claude Code reported. Each report says how the
+result was checked and what is open; [runs/summary.md](runs/summary.md) lists every run.
 
 | Ticket | Area | Outcome | Attempts | Time | Cost (USD) | Notes |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| [000-smoke](tickets/000-smoke.md) ([report](runs/20261212-065021-000-smoke/report.md)) | 01 | done | 1 | 97 s | 0.18 | Footer. An earlier run also passed, but tried a refused shell command; the factory was fixed |
+| [001-not-feasible](tickets/001-not-feasible.md) ([report](runs/20261212-070011-001-not-feasible/report.md)) | 05 | not feasible | 0 | 9 s | 0.03 | Refused: real email to real customers. Offers a local preview instead |
+| [002-product-search](tickets/002-product-search.md) ([report](runs/20261212-071311-002-product-search/report.md)) | 04 | done | 1 | 157 s | 0.42 | Search with voltage and power filters |
+| [003-quote-request](tickets/003-quote-request.md) ([report](runs/20261212-071554-003-quote-request/report.md)) | 05 | done | 1 | 202 s | 0.54 | Quote form with consent and routing. Routing table is invented and needs confirming |
+| [004-datasheet-downloads](tickets/004-datasheet-downloads.md) ([report](runs/20261212-071922-004-datasheet-downloads/report.md)) | 07 | done | 1 | 208 s | 0.54 | Datasheet downloads with stable links |
 
 ## Scripts
 

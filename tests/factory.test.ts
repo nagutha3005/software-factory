@@ -138,6 +138,8 @@ describe("factory helpers", () => {
   it("validates triage answers", () => {
     expect(parseTriage(`Here:\n\`\`\`json\n${JSON.stringify(triage)}\n\`\`\``).area).toBe("01");
     expect(() => parseTriage('{"area":"11"}')).toThrow("area");
+    const numbered = { ...triage, acceptance_criteria: ["AC1: A footer is shown", "ac2) It is German"] };
+    expect(parseTriage(JSON.stringify(numbered)).acceptance_criteria).toEqual(["A footer is shown", "It is German"]);
     expect(() => parseTriage("no json")).toThrow();
   });
 

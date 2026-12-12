@@ -58,7 +58,8 @@ export function parseTriage(text: string): Triage {
   return {
     area: t.area!,
     summary: t.summary,
-    acceptance_criteria: t.acceptance_criteria,
+    // The runner numbers the criteria itself, so drop any numbering the answer brought along.
+    acceptance_criteria: t.acceptance_criteria.map((text) => text.replace(/^\s*AC\s*\d+\s*[:.)-]\s*/i, "")),
     feasible: t.feasible,
     mocks_needed: strings(t.mocks_needed) ? t.mocks_needed : [],
     reason: typeof t.reason === "string" ? t.reason : "",
