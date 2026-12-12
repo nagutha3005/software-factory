@@ -1,0 +1,73 @@
+{
+  "id": "20261212-071311-002-product-search",
+  "ticket": "tickets/002-product-search.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 8857,
+      "costUsd": 0.0528029,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 1027,
+        "cacheReadTokens": 20736,
+        "cacheWriteTokens": 10067
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 30131,
+      "costUsd": 0.1032715,
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 4178,
+        "cacheReadTokens": 55842,
+        "cacheWriteTokens": 13927
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 75667,
+      "costUsd": 0.1901585,
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 7891,
+        "cacheReadTokens": 76134,
+        "cacheWriteTokens": 25806
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 26400,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 16309,
+      "costUsd": 0.07581890000000001,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 2104,
+        "cacheReadTokens": 33583,
+        "cacheWriteTokens": 12760
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 157364,
+    "costUsd": 0.42205180000000003,
+    "usage": {
+      "inputTokens": 32,
+      "outputTokens": 15200,
+      "cacheReadTokens": 186295,
+      "cacheWriteTokens": 62560
+    }
+  }
+}

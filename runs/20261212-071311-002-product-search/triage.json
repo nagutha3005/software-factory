@@ -1,0 +1,18 @@
+{
+  "area": "04",
+  "summary": "Add text search to the product list, with filters for output voltage and output power.",
+  "acceptance_criteria": [
+    "A search term entered on the product list returns only products whose name or summary in the current locale contains it, ignoring case and surrounding spaces; an empty term returns all products.",
+    "The output voltage filter offers each distinct output voltage in the PIM data (currently DC 12 V, 24 V and 48 V), and selecting one returns only products with that voltage.",
+    "A minimum and/or maximum output power in watts returns only products within that range, including the boundary values; an empty bound applies no limit.",
+    "Search term, voltage and power filters combine so that only products matching all of them are shown, and a localized \"no products found\" message appears when none match.",
+    "The search and filter labels, controls and messages are shown in English under /en and in German under /de.",
+    "Search and filter values are read from the URL query and validated on the server: the controls keep the selected values, and unknown voltages or non-numeric power values are ignored without an error."
+  ],
+  "feasible": true,
+  "mocks_needed": [
+    "pim"
+  ],
+  "reason": "The PIM stand-in already provides name, localized summary, output voltage and output power in watts for each product, so search and filtering need only local code. No real system, credentials or outside communication is required, and the existing mock data is enough. The ticket does not say how power should be filtered, so a minimum/maximum range is assumed.",
+  "needed": []
+}
