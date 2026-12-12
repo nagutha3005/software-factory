@@ -6,7 +6,8 @@
     "language": "en",
     "title": "Datasheet EX 60.12",
     "access": "public",
-    "file": "ex-060-12-datasheet-en.txt"
+    "file": "ex-060-12-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-060-12-datasheet-de",
@@ -15,7 +16,8 @@
     "language": "de",
     "title": "Datenblatt EX 60.12",
     "access": "public",
-    "file": "ex-060-12-datasheet-de.txt"
+    "file": "ex-060-12-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-060-12-manual-en",
@@ -24,7 +26,8 @@
     "language": "en",
     "title": "Installation manual EX 60.12",
     "access": "customer",
-    "file": "ex-060-12-manual-en.txt"
+    "file": "ex-060-12-manual-en.txt",
+    "version": 1
   },
   {
     "id": "ex-100-24-datasheet-en",
@@ -33,7 +36,8 @@
     "language": "en",
     "title": "Datasheet EX 100.24",
     "access": "public",
-    "file": "ex-100-24-datasheet-en.txt"
+    "file": "ex-100-24-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-100-24-datasheet-de",
@@ -42,7 +46,8 @@
     "language": "de",
     "title": "Datenblatt EX 100.24",
     "access": "public",
-    "file": "ex-100-24-datasheet-de.txt"
+    "file": "ex-100-24-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-120-24-datasheet-en",
@@ -51,7 +56,8 @@
     "language": "en",
     "title": "Datasheet EX 120.24",
     "access": "public",
-    "file": "ex-120-24-datasheet-en.txt"
+    "file": "ex-120-24-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-120-24-datasheet-de",
@@ -60,7 +66,8 @@
     "language": "de",
     "title": "Datenblatt EX 120.24",
     "access": "public",
-    "file": "ex-120-24-datasheet-de.txt"
+    "file": "ex-120-24-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-120-24-manual-en",
@@ -69,7 +76,8 @@
     "language": "en",
     "title": "Installation manual EX 120.24",
     "access": "customer",
-    "file": "ex-120-24-manual-en.txt"
+    "file": "ex-120-24-manual-en.txt",
+    "version": 1
   },
   {
     "id": "ex-240-48-datasheet-en",
@@ -78,7 +86,8 @@
     "language": "en",
     "title": "Datasheet EX 240.48",
     "access": "public",
-    "file": "ex-240-48-datasheet-en.txt"
+    "file": "ex-240-48-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-240-48-datasheet-de",
@@ -87,7 +96,8 @@
     "language": "de",
     "title": "Datenblatt EX 240.48",
     "access": "public",
-    "file": "ex-240-48-datasheet-de.txt"
+    "file": "ex-240-48-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-480-48-datasheet-en",
@@ -96,7 +106,8 @@
     "language": "en",
     "title": "Datasheet EX 480.48",
     "access": "public",
-    "file": "ex-480-48-datasheet-en.txt"
+    "file": "ex-480-48-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-480-48-datasheet-de",
@@ -105,7 +116,8 @@
     "language": "de",
     "title": "Datenblatt EX 480.48",
     "access": "public",
-    "file": "ex-480-48-datasheet-de.txt"
+    "file": "ex-480-48-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-480-48-manual-en",
@@ -114,7 +126,8 @@
     "language": "en",
     "title": "Installation manual EX 480.48",
     "access": "customer",
-    "file": "ex-480-48-manual-en.txt"
+    "file": "ex-480-48-manual-en.txt",
+    "version": 1
   },
   {
     "id": "ex-960-24-datasheet-en",
@@ -123,7 +136,8 @@
     "language": "en",
     "title": "Datasheet EX 960.24",
     "access": "public",
-    "file": "ex-960-24-datasheet-en.txt"
+    "file": "ex-960-24-datasheet-en.txt",
+    "version": 1
   },
   {
     "id": "ex-960-24-datasheet-de",
@@ -132,7 +146,8 @@
     "language": "de",
     "title": "Datenblatt EX 960.24",
     "access": "public",
-    "file": "ex-960-24-datasheet-de.txt"
+    "file": "ex-960-24-datasheet-de.txt",
+    "version": 1
   },
   {
     "id": "ex-960-24-manual-en",
@@ -141,6 +156,7 @@
     "language": "en",
     "title": "Installation manual EX 960.24",
     "access": "customer",
-    "file": "ex-960-24-manual-en.txt"
+    "file": "ex-960-24-manual-en.txt",
+    "version": 1
   }
 ]

@@ -103,9 +103,14 @@ describe("mock data integrity", () => {
       const rows = JSON.parse(await readFile(seedPath(file), "utf8")) as { sku: string }[];
       expect(rows.map((r) => r.sku).sort()).toEqual([...skus].sort());
     }
-    for (const doc of await listDocuments()) {
+    const documents = await listDocuments();
+    for (const doc of documents) {
       expect(slugs).toContain(doc.productSlug);
       expect(await readDocument(doc.id), doc.id).toBeTruthy();
+      expect(Number.isInteger(doc.version) && doc.version > 0, doc.id).toBe(true);
     }
+    const versions = documents.map((d) => `${d.productSlug}/${d.type}/${d.language}/${d.version}`);
+    expect(new Set(versions).size).toBe(versions.length);
+    expect(new Set(documents.map((d) => d.id)).size).toBe(documents.length);
   });
 });

@@ -1,0 +1,19 @@
+{
+  "area": "07",
+  "summary": "Add an English and German datasheet download page with one stable link per product and language that always serves the latest datasheet version.",
+  "acceptance_criteria": [
+    "The download page under /en and /de lists every product that has a public datasheet, showing the product name and links to its available datasheet languages, with all interface text in the page's language.",
+    "Each datasheet link URL is built only from the product slug and language, with no version number, document id or file name, so it stays the same when a new version is added.",
+    "Requesting a stable link returns the text of the highest-version datasheet for that product and language as a file download. Versions are compared numerically, and the order of entries in the document index does not matter.",
+    "After a newer datasheet version is added to the document data, the same unchanged URL returns the new version's content.",
+    "A request for an unknown product, an unsupported language or a product without a datasheet in that language returns 404.",
+    "Only documents of type datasheet with access \"public\" are listed or served, so manuals and customer-only documents are never returned, even if they have a higher version."
+  ],
+  "feasible": true,
+  "mocks_needed": [
+    "docs",
+    "pim"
+  ],
+  "reason": "It can be done with local code and mock data. The docs stand-in already lists public datasheets in English and German and reads their text, and PIM supplies product names. The document index has no version field, so the ticket needs one in the mock data, plus at least one datasheet with two versions. The mock datasheets are text files, so downloads are text rather than PDF, and publishing new versions through an upload interface is not part of this ticket.",
+  "needed": []
+}
