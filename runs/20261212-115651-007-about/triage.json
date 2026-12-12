@@ -1,0 +1,14 @@
+{
+  "area": "01",
+  "summary": "Add an English and German \"About us\" page with a short company text and link it in the top menu.",
+  "acceptance_criteria": [
+    "The About page rendered for locale 'en' (route /en/about) shows the heading \"About us\" and a short, non-empty company text in English.",
+    "The About page rendered for locale 'de' (route /de/about) shows the heading \"Über uns\" and a short, non-empty company text in German that differs from the English text.",
+    "The header's main navigation for locale 'en' contains a link labelled \"About us\" with href /en/about.",
+    "The header's main navigation for locale 'de' contains a link labelled \"Über uns\" with href /de/about."
+  ],
+  "feasible": true,
+  "mocks_needed": [],
+  "reason": "This needs only a new page under app/[locale]/, new English and German strings in app/lib/i18n.ts and one more link in app/components/Header.tsx. It needs no external system or real data. The company text can be invented demo content consistent with the existing site (Puls Group, industrial power supplies).",
+  "needed": []
+}

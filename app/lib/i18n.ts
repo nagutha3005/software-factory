@@ -12,6 +12,9 @@ const en = {
   resultDashboard: "Result dashboard",
   home: "Home",
   products: "Products",
+  aboutUs: "About us",
+  aboutText:
+    "Puls Group makes industrial power supplies for demanding environments. Our range includes DIN rail units for single-phase and three-phase mains.",
   language: "Language",
   intro: "Industrial power supplies for demanding environments.",
   viewProducts: "View all products",
@@ -95,6 +98,9 @@ const de: Dictionary = {
   resultDashboard: "Ergebnis-Dashboard",
   home: "Startseite",
   products: "Produkte",
+  aboutUs: "Über uns",
+  aboutText:
+    "Die Puls Group stellt industrielle Stromversorgungen für anspruchsvolle Umgebungen her. Unser Sortiment umfasst Hutschienengeräte für einphasige und dreiphasige Netze.",
   language: "Sprache",
   intro: "Industrielle Stromversorgungen für anspruchsvolle Umgebungen.",
   viewProducts: "Alle Produkte ansehen",

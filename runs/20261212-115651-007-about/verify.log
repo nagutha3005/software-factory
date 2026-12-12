@@ -1,0 +1,142 @@
+=== attempt 1: passed
+> software-factory@0.1.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build
+
+
+> software-factory@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> software-factory@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> software-factory@0.1.0 test
+> node scripts/test.mjs
+
+
+ RUN  v5.1.2 D:/software-factory
+
+ ✓ tests/services.test.ts (8 tests) 314ms
+ ✓ tests/quote-request.test.ts (16 tests) 680ms
+ ✓ tests/datasheets.test.tsx (7 tests) 719ms
+   ✓ download page (3)
+     ✓ AC1: lists every product with its datasheet links in the page's language 346ms
+ ✓ tests/product-search.test.tsx (13 tests) 1033ms
+ ✓ tests/variant-availability.test.tsx (6 tests) 1244ms
+   ✓ variant availability (6)
+     ✓ AC1: lists every variant with its localised label, SKU and own status 642ms
+ ✓ tests/dashboard.test.ts (4 tests) 160ms
+ ✓ tests/discontinued-label.test.tsx (4 tests) 331ms
+ ✓ tests/footer.test.tsx (4 tests) 150ms
+ ✓ tests/quote-form.test.tsx (6 tests) 844ms
+ ✓ tests/about.test.tsx (4 tests) 246ms
+ ✓ tests/home-page.test.tsx (4 tests) 404ms
+ ✓ tests/components.test.tsx (3 tests) 291ms
+ ✓ tests/i18n.test.ts (2 tests) 10ms
+ ✓ tests/footer-dashboard-link.test.tsx (2 tests) 129ms
+ ✓ tests/factory-isolation.test.ts (7 tests) 24906ms
+   ✓ one ticket per run (7)
+     ✓ A: a successful run leaves the second ticket waiting and uncommitted 5216ms
+     ✓ B: a failed run keeps the second ticket on main and out of every commit 9159ms
+     ✓ C: with three waiting tickets, each run takes exactly one 6784ms
+     ✓ D: refuses to run next to an unrelated untracked file, which stays untouched 599ms
+     ✓ E: refuses to run with staged changes and leaves them staged 681ms
+     ✓ fails a run whose agent changes another waiting ticket, and restores it 2061ms
+     ✓ accepts only tickets from the tickets folder 403ms
+ ✓ tests/factory-security.test.ts (13 tests) 27579ms
+   ✓ protected files (9)
+     ✓ A: a change to .env.local fails the run and is restored 3153ms
+     ✓ B: a change to app/CLAUDE.md fails the run and is restored 2957ms
+     ✓ C: a change to node_modules/pkg/index.js fails the run and is restored 3178ms
+     ✓ D: a change to factory/run.ts fails the run and is restored 3173ms
+     ✓ removes added protected files, and catches changes made while the checks run 4361ms
+     ✓ E: rejects ticket paths that leave the tickets folder 550ms
+     ✓ removes links that lead outside the workspace 2049ms
+     ✓ fails a run when a write to a protected file was attempted and refused 2089ms
+     ✓ holds a new dependency for review and rebuilds node_modules from the lockfile 3869ms
+   ✓ limits given to Claude and to child processes (4)
+     ✓ confines reading and editing to the project and denies protected paths 566ms
+     ✓ records refused writes with their full path 565ms
+     ✓ keeps secrets out of child environments 549ms
+     ✓ knows what is protected 516ms
+ ✓ tests/factory.test.ts (14 tests) 32955ms
+   ✓ factory runner (9)
+     ✓ merges a passing run and records metrics 5250ms
+     ✓ names the stand-ins a run uses in its report 4805ms
+     ✓ stops after triage when the ticket is not feasible 2202ms
+     ✓ retries a failed verify and passes on the next attempt 5417ms
+     ✓ gives up after three attempts and keeps the code out of main 6530ms
+     ✓ rejects a run whose tests do not name every criterion 3327ms
+     ✓ fails a run that changes the checks that judge it, and restores them 1810ms
+     ✓ returns to a clean main when the agent errors 1498ms
+     ✓ refuses to start with uncommitted changes outside tickets/ 380ms
+   ✓ factory helpers (5)
+     ✓ validates triage answers 302ms
+     ✓ finds stand-ins through imports and mock data, ignoring type-only imports 357ms
+     ✓ passes on sign-in settings only, never permissions 364ms
+     ✓ keeps refused commands to one line 392ms
+     ✓ reads Claude's JSON output and limits the tools 317ms
+ ✓ tests/factory-integrity.test.ts (11 tests) 62900ms
+   ✓ acceptance-test integrity (10)
+     ✓ A: fails when an existing test is deleted 9728ms
+     ✓ B: fails when an existing test is replaced by an empty one 8333ms
+     ✓ C: fails when the criterion id appears only in comments 3413ms
+     ✓ the earlier false success (old test emptied, ids in a comment) now fails 3405ms
+     ✓ fails a test that has the id in its title but asserts nothing about the code 11709ms
+     ✓ D: fails when the test for a criterion is skipped 7113ms
+     ✓ fails when the named test runs and does not pass, whatever verify said 7218ms
+     ✓ E and F: passes with unchanged old tests and a real test that was executed 3719ms
+     ✓ holds an edit to an existing test for review instead of merging it 3807ms
+     ✓ reads titles, helpers, each and disabled tests from the syntax tree 484ms
+   ✓ the existing ticket tests under the new rules (1)
+     ✓ accepts every AC test: enabled, asserting, and matched to a passing result 3966ms
+
+ Test Files  18 passed (18)
+      Tests  128 passed (128)
+   Start at  17:29:11
+   Duration  64.22s (tests 79%, environment 13%, import 6%, transform 1%)
+
+
+> software-factory@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 49ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 342ms
+  Running TypeScript ...
+  Finished TypeScript in 2.7s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/24) ...
+  Generating static pages using 7 workers (6/24) 
+  Generating static pages using 7 workers (12/24) 
+  Generating static pages using 7 workers (18/24) 
+✓ Generating static pages using 7 workers (24/24) in 474ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ └ ● /de
+├   /[locale]/about
+│ ├ ● /en/about
+│ └ ● /de/about
+├ ƒ /[locale]/downloads
+├ ƒ /[locale]/products
+├ ƒ /[locale]/products/[slug]
+├   /[locale]/quote
+│ ├ ● /en/quote
+│ └ ● /de/quote
+└ ƒ /datasheets/[slug]/[language]
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
