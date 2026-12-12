@@ -125,7 +125,7 @@ screenshots, desktop width).
 
 | Ticket | Produced | How it was checked | Open |
 |---|---|---|---|
-| 005 | Label in English and German on discontinued products | One test per criterion (4); screenshots of the list and a product page | No label on the downloads page. No link to the successor product. The report wrongly says no stand-in is used: the label relies on the product data (PIM) stand-in |
+| 005 | Label in English and German on discontinued products | One test per criterion (4); screenshots of the list and a product page | No label on the downloads page. No link to the successor product. The report wrongly says no stand-in is used: the label relies on the product data (PIM) stand-in. The detection was fixed after this run |
 | 006 | "Availability" section on each product page, from the price and stock (ERP) stand-in | One test per criterion (6), including that the quantity never reaches the page; screenshots in both languages | Confirm that items in stock should show the same delivery time field as items out of stock. Calendar or working days is not said |
 | 007 | `/en/about`, `/de/about` and a menu link | One test per criterion (4); screenshots in both languages | Company text is a placeholder to approve. The language switch leads to the home page, not the other About page. Narrow screens not checked |
 
