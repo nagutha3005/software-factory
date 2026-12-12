@@ -1,0 +1,5 @@
+Datenblatt EX 960.24
+Placeholder document with invented content.
+
+Input: 3AC 380–480 V
+Output: DC 24 V, 960 W

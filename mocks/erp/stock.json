@@ -1,0 +1,62 @@
+[
+  {
+    "sku": "EX-060-12-ST",
+    "quantity": 340,
+    "leadTimeDays": 3
+  },
+  {
+    "sku": "EX-060-12-CC",
+    "quantity": 170,
+    "leadTimeDays": 3
+  },
+  {
+    "sku": "EX-100-24-ST",
+    "quantity": 0,
+    "leadTimeDays": 0
+  },
+  {
+    "sku": "EX-100-24-CC",
+    "quantity": 0,
+    "leadTimeDays": 0
+  },
+  {
+    "sku": "EX-120-24-ST",
+    "quantity": 125,
+    "leadTimeDays": 5
+  },
+  {
+    "sku": "EX-120-24-CC",
+    "quantity": 62,
+    "leadTimeDays": 5
+  },
+  {
+    "sku": "EX-240-48-ST",
+    "quantity": 18,
+    "leadTimeDays": 21
+  },
+  {
+    "sku": "EX-240-48-CC",
+    "quantity": 9,
+    "leadTimeDays": 21
+  },
+  {
+    "sku": "EX-480-48-ST",
+    "quantity": 42,
+    "leadTimeDays": 10
+  },
+  {
+    "sku": "EX-480-48-CC",
+    "quantity": 21,
+    "leadTimeDays": 10
+  },
+  {
+    "sku": "EX-960-24-ST",
+    "quantity": 0,
+    "leadTimeDays": 35
+  },
+  {
+    "sku": "EX-960-24-CC",
+    "quantity": 0,
+    "leadTimeDays": 35
+  }
+]

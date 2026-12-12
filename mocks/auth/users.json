@@ -1,0 +1,26 @@
+[
+  {
+    "id": "user-customer",
+    "email": "customer@example.com",
+    "name": "Test Customer",
+    "role": "customer",
+    "company": "Example Machines GmbH",
+    "passwordHash": "scrypt$7bffa34b0b2574d47f7551e46d89ad22$2e66fe8be365c82c1e6c7b655bf138173b50791ceb063c507979da8bf5755b6818a07105917336c46ca8e2b332a25f37074f3c181e552e4b010a5eea501d8273"
+  },
+  {
+    "id": "user-partner",
+    "email": "partner@example.com",
+    "name": "Test Partner",
+    "role": "partner",
+    "company": "Sample Automation Ltd",
+    "passwordHash": "scrypt$e19d9766c56b6e7f8cbf3e7f505469d4$d04ae17b72b20d92f82eeb76afc3edf51ab23bb092c9e29397d1600dddb892fb00f4e65f43a4ecbf0a62869afed92143cb38fe49fa95c1a46c8386b3618ca5e0"
+  },
+  {
+    "id": "user-admin",
+    "email": "admin@example.com",
+    "name": "Test Admin",
+    "role": "admin",
+    "company": "Example Power Supplies",
+    "passwordHash": "scrypt$a3c562ba6f069d57aa1028f52b29ff0d$f40cb2fbb3d4a241df3306a7384832c50f93a7c3151ea92acf86f6e8bc211b69eb252b9a392359a3102355047f37ffc31fb24024de0711d041176b1f236017ae"
+  }
+]

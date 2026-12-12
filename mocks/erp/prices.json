@@ -1,0 +1,62 @@
+[
+  {
+    "sku": "EX-060-12-ST",
+    "currency": "EUR",
+    "unitPriceCents": 4900
+  },
+  {
+    "sku": "EX-060-12-CC",
+    "currency": "EUR",
+    "unitPriceCents": 5800
+  },
+  {
+    "sku": "EX-100-24-ST",
+    "currency": "EUR",
+    "unitPriceCents": 7200
+  },
+  {
+    "sku": "EX-100-24-CC",
+    "currency": "EUR",
+    "unitPriceCents": 8100
+  },
+  {
+    "sku": "EX-120-24-ST",
+    "currency": "EUR",
+    "unitPriceCents": 7900
+  },
+  {
+    "sku": "EX-120-24-CC",
+    "currency": "EUR",
+    "unitPriceCents": 8800
+  },
+  {
+    "sku": "EX-240-48-ST",
+    "currency": "EUR",
+    "unitPriceCents": 11900
+  },
+  {
+    "sku": "EX-240-48-CC",
+    "currency": "EUR",
+    "unitPriceCents": 12800
+  },
+  {
+    "sku": "EX-480-48-ST",
+    "currency": "EUR",
+    "unitPriceCents": 18900
+  },
+  {
+    "sku": "EX-480-48-CC",
+    "currency": "EUR",
+    "unitPriceCents": 19800
+  },
+  {
+    "sku": "EX-960-24-ST",
+    "currency": "EUR",
+    "unitPriceCents": 34900
+  },
+  {
+    "sku": "EX-960-24-CC",
+    "currency": "EUR",
+    "unitPriceCents": 35800
+  }
+]

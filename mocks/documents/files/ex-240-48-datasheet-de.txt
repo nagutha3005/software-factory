@@ -1,0 +1,5 @@
+Datenblatt EX 240.48
+Placeholder document with invented content.
+
+Input: AC 100–240 V
+Output: DC 48 V, 240 W

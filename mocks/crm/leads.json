@@ -1,0 +1,32 @@
+[
+  {
+    "id": "lead-0001",
+    "createdAt": "2026-01-15T09:30:00.000Z",
+    "name": "Test Person One",
+    "email": "one@example.com",
+    "company": "Example Machines GmbH",
+    "message": "Please send a quote for 20 units of EX 120.24.",
+    "source": "contact-form",
+    "status": "new"
+  },
+  {
+    "id": "lead-0002",
+    "createdAt": "2026-02-03T14:05:00.000Z",
+    "name": "Test Person Two",
+    "email": "two@example.com",
+    "company": "Sample Automation Ltd",
+    "message": "Which supply replaces the EX 100.24?",
+    "source": "product-page",
+    "status": "contacted"
+  },
+  {
+    "id": "lead-0003",
+    "createdAt": "2026-03-20T11:45:00.000Z",
+    "name": "Test Person Three",
+    "email": "three@example.com",
+    "company": "Demo Plant AG",
+    "message": "Do you ship the EX 960.24 to Austria?",
+    "source": "contact-form",
+    "status": "closed"
+  }
+]

@@ -1,0 +1,5 @@
+Installation manual EX 120.24
+Placeholder document with invented content.
+
+Input: AC 100–240 V
+Output: DC 24 V, 120 W

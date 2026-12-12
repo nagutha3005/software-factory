@@ -1,0 +1,193 @@
+[
+  {
+    "slug": "ex-060-12",
+    "name": "EX 60.12",
+    "summary": {
+      "en": "Slim power supply for control cabinets.",
+      "de": "Schlanke Stromversorgung für Schaltschränke."
+    },
+    "inputVoltage": "AC 100–240 V",
+    "outputVoltage": "DC 12 V",
+    "outputPowerWatts": 60,
+    "lifecycle": "active",
+    "variants": [
+      {
+        "sku": "EX-060-12-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-060-12-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-bracket"
+    ]
+  },
+  {
+    "slug": "ex-100-24",
+    "name": "EX 100.24",
+    "summary": {
+      "en": "Earlier single-phase model, no longer sold.",
+      "de": "Früheres einphasiges Modell, nicht mehr erhältlich."
+    },
+    "inputVoltage": "AC 100–240 V",
+    "outputVoltage": "DC 24 V",
+    "outputPowerWatts": 100,
+    "lifecycle": "discontinued",
+    "successor": "ex-120-24",
+    "variants": [
+      {
+        "sku": "EX-100-24-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-100-24-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-bracket"
+    ]
+  },
+  {
+    "slug": "ex-120-24",
+    "name": "EX 120.24",
+    "summary": {
+      "en": "Compact single-phase DIN rail power supply.",
+      "de": "Kompakte einphasige Hutschienen-Stromversorgung."
+    },
+    "inputVoltage": "AC 100–240 V",
+    "outputVoltage": "DC 24 V",
+    "outputPowerWatts": 120,
+    "lifecycle": "active",
+    "variants": [
+      {
+        "sku": "EX-120-24-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-120-24-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-bracket",
+      "acc-redundancy"
+    ]
+  },
+  {
+    "slug": "ex-240-48",
+    "name": "EX 240.48",
+    "summary": {
+      "en": "Single-phase 48 V supply, being phased out.",
+      "de": "Einphasige 48-V-Stromversorgung, Auslaufmodell."
+    },
+    "inputVoltage": "AC 100–240 V",
+    "outputVoltage": "DC 48 V",
+    "outputPowerWatts": 240,
+    "lifecycle": "phaseout",
+    "successor": "ex-480-48",
+    "variants": [
+      {
+        "sku": "EX-240-48-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-240-48-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-bracket"
+    ]
+  },
+  {
+    "slug": "ex-480-48",
+    "name": "EX 480.48",
+    "summary": {
+      "en": "Three-phase power supply for heavy loads.",
+      "de": "Dreiphasige Stromversorgung für hohe Lasten."
+    },
+    "inputVoltage": "3AC 380–480 V",
+    "outputVoltage": "DC 48 V",
+    "outputPowerWatts": 480,
+    "lifecycle": "active",
+    "variants": [
+      {
+        "sku": "EX-480-48-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-480-48-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-redundancy",
+      "acc-wall-kit"
+    ]
+  },
+  {
+    "slug": "ex-960-24",
+    "name": "EX 960.24",
+    "summary": {
+      "en": "High-power three-phase supply with active current sharing.",
+      "de": "Leistungsstarke dreiphasige Stromversorgung mit aktiver Stromaufteilung."
+    },
+    "inputVoltage": "3AC 380–480 V",
+    "outputVoltage": "DC 24 V",
+    "outputPowerWatts": 960,
+    "lifecycle": "active",
+    "variants": [
+      {
+        "sku": "EX-960-24-ST",
+        "label": {
+          "en": "Screw terminals",
+          "de": "Schraubklemmen"
+        }
+      },
+      {
+        "sku": "EX-960-24-CC",
+        "label": {
+          "en": "Screw terminals, conformal coating",
+          "de": "Schraubklemmen, Schutzlackierung"
+        }
+      }
+    ],
+    "accessories": [
+      "acc-redundancy",
+      "acc-wall-kit"
+    ]
+  }
+]

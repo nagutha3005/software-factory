@@ -1,0 +1,23 @@
+[
+  {
+    "id": "acc-bracket",
+    "name": {
+      "en": "Wall mounting bracket",
+      "de": "Wandhalterung"
+    }
+  },
+  {
+    "id": "acc-redundancy",
+    "name": {
+      "en": "Redundancy module",
+      "de": "Redundanzmodul"
+    }
+  },
+  {
+    "id": "acc-wall-kit",
+    "name": {
+      "en": "Panel mounting kit",
+      "de": "Montagesatz für Schalttafeln"
+    }
+  }
+]

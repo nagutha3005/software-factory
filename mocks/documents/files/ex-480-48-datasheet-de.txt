@@ -1,0 +1,5 @@
+Datenblatt EX 480.48
+Placeholder document with invented content.
+
+Input: 3AC 380–480 V
+Output: DC 48 V, 480 W

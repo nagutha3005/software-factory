@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDictionary, type Locale } from "@/app/lib/i18n";
-import type { Product } from "@/app/lib/products";
+import type { Product } from "@/app/lib/services/pim";
 
 export function ProductDetail({ locale, product }: { locale: Locale; product: Product }) {
   const t = getDictionary(locale);

@@ -1,0 +1,5 @@
+Installation manual EX 60.12
+Placeholder document with invented content.
+
+Input: AC 100–240 V
+Output: DC 12 V, 60 W
