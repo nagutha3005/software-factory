@@ -113,6 +113,23 @@ result was checked and what is open; [runs/summary.md](runs/summary.md) lists ev
 | [002-product-search](tickets/002-product-search.md) ([report](runs/20261212-071311-002-product-search/report.md)) | 04 | done | 1 | 157 s | 0.42 | Search with voltage and power filters |
 | [003-quote-request](tickets/003-quote-request.md) ([report](runs/20261212-071554-003-quote-request/report.md)) | 05 | done | 1 | 202 s | 0.54 | Quote form with consent and routing. Routing table is invented and needs confirming |
 | [004-datasheet-downloads](tickets/004-datasheet-downloads.md) ([report](runs/20261212-071922-004-datasheet-downloads/report.md)) | 07 | done | 1 | 208 s | 0.54 | Datasheet downloads with stable links |
+| [005-discontinued-label](tickets/005-discontinued-label.md) ([report](runs/20261212-093624-005-discontinued-label/report.md)) | 03 | done | 1 | 176 s | 0.23 | "Discontinued" label in the list and on the product page |
+| [006-stock](tickets/006-stock.md) ([report](runs/20261212-113205-006-stock/report.md)) | 08 | done | 1 | 301 s | 0.45 | Stock status and delivery time per variant, no quantities |
+| [007-about](tickets/007-about.md) ([report](runs/20261212-115651-007-about/report.md)) | 01 | done | 1 | 217 s | 0.25 | "About us" page and menu link. Company text needs approval |
+
+### Tickets 005 to 007
+
+Three tickets from different areas, run one at a time in this repository. For all three, the runner's
+`npm run verify` passed on the first attempt. Afterwards the pages were also opened in a browser (headless
+screenshots, desktop width).
+
+| Ticket | Produced | How it was checked | Open |
+|---|---|---|---|
+| 005 | Label in English and German on discontinued products | One test per criterion (4); screenshots of the list and a product page | No label on the downloads page. No link to the successor product. The report wrongly says no stand-in is used: the label relies on the product data (PIM) stand-in |
+| 006 | "Availability" section on each product page, from the price and stock (ERP) stand-in | One test per criterion (6), including that the quantity never reaches the page; screenshots in both languages | Confirm that items in stock should show the same delivery time field as items out of stock. Calendar or working days is not said |
+| 007 | `/en/about`, `/de/about` and a menu link | One test per criterion (4); screenshots in both languages | Company text is a placeholder to approve. The language switch leads to the home page, not the other About page. Narrow screens not checked |
+
+Not covered for any of them: the Playwright browser test and phone-size layouts.
 
 ## Scripts
 
