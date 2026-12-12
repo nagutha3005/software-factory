@@ -1,0 +1,73 @@
+{
+  "id": "20261212-064627-000-smoke",
+  "ticket": "tickets/000-smoke.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 7754,
+      "costUsd": 0.0392772,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 825,
+        "cacheReadTokens": 20650,
+        "cacheWriteTokens": 7193
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 15463,
+      "costUsd": 0.048964600000000004,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 1971,
+        "cacheReadTokens": 33482,
+        "cacheWriteTokens": 6432
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 50812,
+      "costUsd": 0.09137050000000001,
+      "usage": {
+        "inputTokens": 12,
+        "outputTokens": 3073,
+        "cacheReadTokens": 80851,
+        "cacheWriteTokens": 13062
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 25469,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 9557,
+      "costUsd": 0.0388381,
+      "usage": {
+        "inputTokens": 4,
+        "outputTokens": 1265,
+        "cacheReadTokens": 14784,
+        "cacheWriteTokens": 6108
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 109055,
+    "costUsd": 0.2184504,
+    "usage": {
+      "inputTokens": 30,
+      "outputTokens": 7134,
+      "cacheReadTokens": 149767,
+      "cacheWriteTokens": 32795
+    }
+  }
+}
