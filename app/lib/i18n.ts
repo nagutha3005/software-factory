@@ -9,6 +9,7 @@ export function isLocale(value: string): value is Locale {
 const en = {
   siteName: "Puls Group",
   navLabel: "Main",
+  resultDashboard: "Result dashboard",
   home: "Home",
   products: "Products",
   language: "Language",
@@ -85,6 +86,7 @@ export type Dictionary = typeof en;
 const de: Dictionary = {
   siteName: "Puls Group",
   navLabel: "Hauptnavigation",
+  resultDashboard: "Ergebnis-Dashboard",
   home: "Startseite",
   products: "Produkte",
   language: "Sprache",

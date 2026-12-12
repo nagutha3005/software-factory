@@ -17,6 +17,8 @@ nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
 .site-header .languages a { min-width: 2.75rem; text-align: center; border: 0; border-radius: 0.4rem; }
 .site-header .languages a[aria-current="true"] { font-weight: 700; background: #eef2f6; }
 .site-footer { margin-top: 2rem; padding-block: 2rem; background: #0f2338; color: #c6d3e0; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+.site-footer a, .site-footer a:hover { color: #fff; }
 main:has(.hero) + .site-footer { margin-top: 0; }
 
 .hero { background: #0f2338; color: #fff; }
