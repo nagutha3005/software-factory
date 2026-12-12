@@ -1,0 +1,18 @@
+{
+  "area": "05",
+  "summary": "Quote request form in English and German with a consent checkbox that saves the lead locally and assigns it to a sales team by country",
+  "acceptance_criteria": [
+    "AC1: A quote request form renders under both /en and /de with fields for name, email, company, country (selected from a list), message and an initially unchecked consent checkbox, with all labels and texts in the page's language.",
+    "AC2: Submitting valid data with consent given saves exactly one new lead through the CRM service into .data/, including the country, the consent with its timestamp and the assigned sales team, and leaves mocks/crm/leads.json unchanged.",
+    "AC3: A submission without consent is rejected by server-side validation, no lead is saved and an error message is shown in the page's language.",
+    "AC4: A submission with a missing name or message, an invalid email address, or a missing or unsupported country is rejected on the server and no lead is saved.",
+    "AC5: The saved lead's sales team follows the country-to-team mapping in the mock data: countries in different regions go to their respective teams, and a supported country without a specific assignment goes to a default team.",
+    "AC6: After a successful submission the user sees a confirmation in the page's language."
+  ],
+  "feasible": true,
+  "mocks_needed": [
+    "crm"
+  ],
+  "reason": "It can be done entirely with local code and mock data. The CRM stand-in in app/lib/services/crm.ts already saves leads to .data/, and can be extended with country, consent and sales team fields. Routing means recording an invented team on the lead from a local mapping, so nothing is sent outside.",
+  "needed": []
+}

@@ -9,6 +9,7 @@ export function Header({ locale }: { locale: Locale }) {
       <nav aria-label={t.navLabel}>
         <Link href={`/${locale}`}>{t.home}</Link>
         <Link href={`/${locale}/products`}>{t.products}</Link>
+        <Link href={`/${locale}/quote`}>{t.requestQuote}</Link>
       </nav>
       <nav aria-label={t.language}>
         {locales.map((other) => (

@@ -1,0 +1,48 @@
+=== attempt 1: passed
+Generating route types...
+✓ Types generated successfully
+
+ RUN  v5.1.2 D:/software-factory
+
+
+ Test Files  8 passed (8)
+      Tests  67 passed (67)
+   Start at  12:48:45
+   Duration  11.49s (tests 57%, environment 31%, import 11%, transform 1%)
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 41ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 419ms
+  Running TypeScript ...
+  Finished TypeScript in 1938ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/20) ...
+  Generating static pages using 7 workers (5/20) 
+  Generating static pages using 7 workers (10/20) 
+  Generating static pages using 7 workers (15/20) 
+✓ Generating static pages using 7 workers (20/20) in 507ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ └ ● /de
+├ ƒ /[locale]/products
+├   /[locale]/products/[slug]
+│ ├ ● /en/products/ex-060-12
+│ ├ ● /en/products/ex-100-24
+│ ├ ● /en/products/ex-120-24
+│ └ ● [+9 more paths]
+└   /[locale]/quote
+  ├ ● /en/quote
+  └ ● /de/quote
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
