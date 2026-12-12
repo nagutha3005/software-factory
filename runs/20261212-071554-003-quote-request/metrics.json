@@ -1,0 +1,73 @@
+{
+  "id": "20261212-071554-003-quote-request",
+  "ticket": "tickets/003-quote-request.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 9217,
+      "costUsd": 0.0402454,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 1072,
+        "cacheReadTokens": 24848,
+        "cacheWriteTokens": 6712
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 38246,
+      "costUsd": 0.12385579999999999,
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 5158,
+        "cacheReadTokens": 61333,
+        "cacheWriteTokens": 16484
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 110397,
+      "costUsd": 0.283992,
+      "usage": {
+        "inputTokens": 12,
+        "outputTokens": 13549,
+        "cacheReadTokens": 112029,
+        "cacheWriteTokens": 34224
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 26863,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 17490,
+      "costUsd": 0.090995,
+      "usage": {
+        "inputTokens": 4,
+        "outputTokens": 2392,
+        "cacheReadTokens": 16004,
+        "cacheWriteTokens": 16276
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 202213,
+    "costUsd": 0.5390882,
+    "usage": {
+      "inputTokens": 32,
+      "outputTokens": 22171,
+      "cacheReadTokens": 214214,
+      "cacheWriteTokens": 73696
+    }
+  }
+}

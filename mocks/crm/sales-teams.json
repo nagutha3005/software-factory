@@ -1,0 +1,20 @@
+{
+  "countries": ["DE", "AT", "CH", "FR", "GB", "IT", "NL", "PL", "US", "CA", "MX", "CN", "IN", "JP", "AU", "BR", "ZA"],
+  "assignments": {
+    "DE": "sales-dach",
+    "AT": "sales-dach",
+    "CH": "sales-dach",
+    "FR": "sales-europe",
+    "GB": "sales-europe",
+    "IT": "sales-europe",
+    "NL": "sales-europe",
+    "PL": "sales-europe",
+    "US": "sales-americas",
+    "CA": "sales-americas",
+    "MX": "sales-americas",
+    "CN": "sales-apac",
+    "IN": "sales-apac",
+    "JP": "sales-apac"
+  },
+  "defaultTeam": "sales-international"
+}
