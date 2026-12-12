@@ -9,3 +9,4 @@
 | [20261212-071554-003-quote-request](20261212-071554-003-quote-request/report.md) | tickets/003-quote-request.md | 05 | done | 1 | 202.2s | 0.5391 |
 | [20261212-071922-004-datasheet-downloads](20261212-071922-004-datasheet-downloads/report.md) | tickets/004-datasheet-downloads.md | 07 | done | 1 | 207.9s | 0.5390 |
 | [20261212-093624-005-discontinued-label](20261212-093624-005-discontinued-label/report.md) | tickets/005-discontinued-label.md | 03 | done | 1 | 175.5s | 0.2329 |
+| [20261212-113205-006-stock](20261212-113205-006-stock/report.md) | tickets/006-stock.md | 08 | done | 1 | 301.0s | 0.4499 |

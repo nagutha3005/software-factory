@@ -1,0 +1,118 @@
+{
+  "id": "20261212-113205-006-stock",
+  "ticket": "tickets/006-stock.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "acceptance": [
+    {
+      "id": "AC1",
+      "passed": true,
+      "tests": [
+        "variant availability AC1: lists every variant with its localised label, SKU and own status (tests/variant-availability.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC2",
+      "passed": true,
+      "tests": [
+        "variant availability AC2: shows in stock above quantity 0 and out of stock at 0 (tests/variant-availability.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC3",
+      "passed": true,
+      "tests": [
+        "variant availability AC3: shows each lead time above 0 as the delivery time, also when out of stock (tests/variant-availability.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC4",
+      "passed": true,
+      "tests": [
+        "variant availability AC4: shows no delivery time for a variant without stock and lead time (tests/variant-availability.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC5",
+      "passed": true,
+      "tests": [
+        "variant availability AC5: keeps the stock quantity out of the page and the component data (tests/variant-availability.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC6",
+      "passed": true,
+      "tests": [
+        "variant availability AC6: shows the availability texts in the language of the page (tests/variant-availability.test.tsx)"
+      ]
+    }
+  ],
+  "violations": [],
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 14724,
+      "costUsd": 0.0635121,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 1838,
+        "cacheReadTokens": 31361,
+        "cacheWriteTokens": 10495
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 29770,
+      "costUsd": 0.11918809999999999,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 4251,
+        "cacheReadTokens": 38381,
+        "cacheWriteTokens": 18206
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 124501,
+      "costUsd": 0.204263,
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 7158,
+        "cacheReadTokens": 74150,
+        "cacheWriteTokens": 31312
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 118817,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 13176,
+      "costUsd": 0.0629824,
+      "usage": {
+        "inputTokens": 4,
+        "outputTokens": 1738,
+        "cacheReadTokens": 13904,
+        "cacheWriteTokens": 11051
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 300988,
+    "costUsd": 0.44994559999999995,
+    "usage": {
+      "inputTokens": 30,
+      "outputTokens": 14985,
+      "cacheReadTokens": 157796,
+      "cacheWriteTokens": 71064
+    }
+  }
+}

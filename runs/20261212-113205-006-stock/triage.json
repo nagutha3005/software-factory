@@ -1,0 +1,19 @@
+{
+  "area": "08",
+  "summary": "Show in-stock status and delivery time in days for each variant on the product page, in English and German, without showing quantities.",
+  "acceptance_criteria": [
+    "The product page lists every variant of the product with its label in the page's language and its SKU, each with its own availability status.",
+    "A variant with ERP quantity above 0 is shown as in stock, and a variant with quantity 0 is shown as out of stock.",
+    "Each variant with a leadTimeDays value above 0 shows that number as its delivery time in days, including out-of-stock variants such as EX-960-24.",
+    "A variant with quantity 0 and leadTimeDays 0 (such as the discontinued EX-100-24) is shown as out of stock with no delivery time, never as '0 days'.",
+    "The exact stock quantity does not appear in the rendered product page or in the availability data passed to the component that renders it.",
+    "The availability heading or labels, the in-stock and out-of-stock statuses and the delivery time in days appear in English on /en and in German on /de, with the interface text taken from app/lib/i18n.ts."
+  ],
+  "feasible": true,
+  "mocks_needed": [
+    "pim",
+    "erp"
+  ],
+  "reason": "Feasible with local data: the PIM stand-in supplies the variants, and the ERP stand-in's getStock already returns quantity and leadTimeDays for each SKU, so no new mock data is needed. Assumption: a delivery time of 0 on an out-of-stock variant means no delivery is offered. Note for implementation: the product page uses generateStaticParams, so it must be rendered dynamically or revalidated, otherwise stock would stay as it was at build time.",
+  "needed": []
+}

@@ -1,0 +1,150 @@
+=== attempt 1: passed
+> software-factory@0.1.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build
+
+
+> software-factory@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> software-factory@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> software-factory@0.1.0 test
+> node scripts/test.mjs
+
+
+ RUN  v5.1.2 D:/software-factory
+
+ ✓ tests/services.test.ts (8 tests) 960ms
+   ✓ mock data integrity (1)
+     ✓ only refers to things that exist 773ms
+ ✓ tests/quote-request.test.ts (16 tests) 321ms
+ ✓ tests/datasheets.test.tsx (7 tests) 1800ms
+   ✓ download page (3)
+     ✓ AC1: lists every product with its datasheet links in the page's language 727ms
+     ✓ AC2: builds links from slug and language only, unchanged by a new version 436ms
+ ✓ tests/variant-availability.test.tsx (6 tests) 2187ms
+   ✓ variant availability (6)
+     ✓ AC1: lists every variant with its localised label, SKU and own status 1265ms
+     ✓ AC3: shows each lead time above 0 as the delivery time, also when out of stock 332ms
+ ✓ tests/product-search.test.tsx (13 tests) 1682ms
+   ✓ Product search (13)
+     ✓ AC6: ignores unknown voltages and non-numeric power values 488ms
+ ✓ tests/dashboard.test.ts (4 tests) 232ms
+ ✓ tests/discontinued-label.test.tsx (4 tests) 677ms
+   ✓ discontinued label (4)
+     ✓ AC1: ProductList labels each discontinued product inside its list item 399ms
+ ✓ tests/footer.test.tsx (4 tests) 349ms
+ ✓ tests/quote-form.test.tsx (6 tests) 1559ms
+   ✓ Quote form (en) (3)
+     ✓ AC1: shows all fields and texts in the page's language, with consent unchecked 526ms
+ ✓ tests/footer-dashboard-link.test.tsx (2 tests) 297ms
+ ✓ tests/components.test.tsx (3 tests) 402ms
+ ✓ tests/home-page.test.tsx (4 tests) 639ms
+   ✓ Home page (4)
+     ✓ shows the headline, the power range and the main links (en) 404ms
+ ✓ tests/i18n.test.ts (2 tests) 11ms
+ ✓ tests/factory-isolation.test.ts (7 tests) 25931ms
+   ✓ one ticket per run (7)
+     ✓ A: a successful run leaves the second ticket waiting and uncommitted 5602ms
+     ✓ B: a failed run keeps the second ticket on main and out of every commit 9235ms
+     ✓ C: with three waiting tickets, each run takes exactly one 7099ms
+     ✓ D: refuses to run next to an unrelated untracked file, which stays untouched 619ms
+     ✓ E: refuses to run with staged changes and leaves them staged 828ms
+     ✓ fails a run whose agent changes another waiting ticket, and restores it 2007ms
+     ✓ accepts only tickets from the tickets folder 539ms
+ ✓ tests/factory-security.test.ts (13 tests) 29183ms
+   ✓ protected files (9)
+     ✓ A: a change to .env.local fails the run and is restored 3254ms
+     ✓ B: a change to app/CLAUDE.md fails the run and is restored 3470ms
+     ✓ C: a change to node_modules/pkg/index.js fails the run and is restored 3149ms
+     ✓ D: a change to factory/run.ts fails the run and is restored 3021ms
+     ✓ removes added protected files, and catches changes made while the checks run 4842ms
+     ✓ E: rejects ticket paths that leave the tickets folder 622ms
+     ✓ removes links that lead outside the workspace 2210ms
+     ✓ fails a run when a write to a protected file was attempted and refused 2278ms
+     ✓ holds a new dependency for review and rebuilds node_modules from the lockfile 4017ms
+   ✓ limits given to Claude and to child processes (4)
+     ✓ confines reading and editing to the project and denies protected paths 543ms
+     ✓ records refused writes with their full path 735ms
+     ✓ keeps secrets out of child environments 507ms
+     ✓ knows what is protected 521ms
+ ✓ tests/factory.test.ts (14 tests) 34780ms
+   ✓ factory runner (9)
+     ✓ merges a passing run and records metrics 5585ms
+     ✓ names the stand-ins a run uses in its report 5152ms
+     ✓ stops after triage when the ticket is not feasible 2010ms
+     ✓ retries a failed verify and passes on the next attempt 5886ms
+     ✓ gives up after three attempts and keeps the code out of main 6668ms
+     ✓ rejects a run whose tests do not name every criterion 3453ms
+     ✓ fails a run that changes the checks that judge it, and restores them 1931ms
+     ✓ returns to a clean main when the agent errors 1746ms
+     ✓ refuses to start with uncommitted changes outside tickets/ 464ms
+   ✓ factory helpers (5)
+     ✓ validates triage answers 371ms
+     ✓ finds stand-ins through imports and mock data, ignoring type-only imports 381ms
+     ✓ passes on sign-in settings only, never permissions 368ms
+     ✓ keeps refused commands to one line 387ms
+     ✓ reads Claude's JSON output and limits the tools 373ms
+ ✓ tests/factory-integrity.test.ts (11 tests) 74044ms
+   ✓ acceptance-test integrity (10)
+     ✓ A: fails when an existing test is deleted 10009ms
+     ✓ B: fails when an existing test is replaced by an empty one 8509ms
+     ✓ C: fails when the criterion id appears only in comments 3629ms
+     ✓ the earlier false success (old test emptied, ids in a comment) now fails 3713ms
+     ✓ fails a test that has the id in its title but asserts nothing about the code 12083ms
+     ✓ D: fails when the test for a criterion is skipped 6733ms
+     ✓ fails when the named test runs and does not pass, whatever verify said 6748ms
+     ✓ E and F: passes with unchanged old tests and a real test that was executed 5394ms
+     ✓ holds an edit to an existing test for review instead of merging it 7930ms
+     ✓ reads titles, helpers, each and disabled tests from the syntax tree 890ms
+   ✓ the existing ticket tests under the new rules (1)
+     ✓ accepts every AC test: enabled, asserting, and matched to a passing result 8403ms
+
+ Test Files  17 passed (17)
+      Tests  124 passed (124)
+   Start at  17:05:33
+   Duration  75.25s (tests 82%, environment 11%, import 7%, transform 1%)
+
+
+> software-factory@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 123ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 715ms
+  Running TypeScript ...
+  Finished TypeScript in 7.3s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/22) ...
+  Generating static pages using 7 workers (5/22) 
+  Generating static pages using 7 workers (10/22) 
+  Generating static pages using 7 workers (16/22) 
+✓ Generating static pages using 7 workers (22/22) in 945ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ └ ● /de
+├ ƒ /[locale]/downloads
+├ ƒ /[locale]/products
+├ ƒ /[locale]/products/[slug]
+├   /[locale]/quote
+│ ├ ● /en/quote
+│ └ ● /de/quote
+└ ƒ /datasheets/[slug]/[language]
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
