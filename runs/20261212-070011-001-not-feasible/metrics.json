@@ -1,0 +1,31 @@
+{
+  "id": "20261212-070011-001-not-feasible",
+  "ticket": "tickets/001-not-feasible.md",
+  "model": "sonnet",
+  "outcome": "not-feasible",
+  "attempts": 0,
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 8453,
+      "costUsd": 0.025856000000000004,
+      "usage": {
+        "inputTokens": 4,
+        "outputTokens": 911,
+        "cacheReadTokens": 13761,
+        "cacheWriteTokens": 3795
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 8453,
+    "costUsd": 0.025856000000000004,
+    "usage": {
+      "inputTokens": 4,
+      "outputTokens": 911,
+      "cacheReadTokens": 13761,
+      "cacheWriteTokens": 3795
+    }
+  }
+}
