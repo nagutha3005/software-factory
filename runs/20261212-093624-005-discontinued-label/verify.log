@@ -1,0 +1,137 @@
+=== attempt 1: passed
+> software-factory@0.1.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build
+
+
+> software-factory@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> software-factory@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> software-factory@0.1.0 test
+> node scripts/test.mjs
+
+
+ RUN  v5.1.2 D:/software-factory
+
+ ✓ tests/services.test.ts (8 tests) 520ms
+   ✓ mock data integrity (1)
+     ✓ only refers to things that exist 331ms
+ ✓ tests/quote-request.test.ts (16 tests) 580ms
+ ✓ tests/datasheets.test.tsx (7 tests) 694ms
+   ✓ download page (3)
+     ✓ AC1: lists every product with its datasheet links in the page's language 369ms
+ ✓ tests/product-search.test.tsx (13 tests) 997ms
+ ✓ tests/dashboard.test.ts (4 tests) 132ms
+ ✓ tests/quote-form.test.tsx (6 tests) 1042ms
+   ✓ Quote form (en) (3)
+     ✓ AC1: shows all fields and texts in the page's language, with consent unchecked 331ms
+ ✓ tests/discontinued-label.test.tsx (4 tests) 275ms
+ ✓ tests/footer.test.tsx (4 tests) 149ms
+ ✓ tests/i18n.test.ts (2 tests) 10ms
+ ✓ tests/components.test.tsx (3 tests) 229ms
+ ✓ tests/factory-isolation.test.ts (7 tests) 21403ms
+   ✓ one ticket per run (7)
+     ✓ A: a successful run leaves the second ticket waiting and uncommitted 5179ms
+     ✓ B: a failed run keeps the second ticket on main and out of every commit 6494ms
+     ✓ C: with three waiting tickets, each run takes exactly one 6354ms
+     ✓ D: refuses to run next to an unrelated untracked file, which stays untouched 573ms
+     ✓ E: refuses to run with staged changes and leaves them staged 625ms
+     ✓ fails a run whose agent changes another waiting ticket, and restores it 1813ms
+     ✓ accepts only tickets from the tickets folder 361ms
+ ✓ tests/factory-security.test.ts (13 tests) 23926ms
+   ✓ protected files (9)
+     ✓ A: a change to .env.local fails the run and is restored 3478ms
+     ✓ B: a change to app/CLAUDE.md fails the run and is restored 2788ms
+     ✓ C: a change to node_modules/pkg/index.js fails the run and is restored 2039ms
+     ✓ D: a change to factory/run.ts fails the run and is restored 1997ms
+     ✓ removes added protected files, and catches changes made while the checks run 3601ms
+     ✓ E: rejects ticket paths that leave the tickets folder 510ms
+     ✓ removes links that lead outside the workspace 1936ms
+     ✓ fails a run when a write to a protected file was attempted and refused 1959ms
+     ✓ holds a new dependency for review and rebuilds node_modules from the lockfile 3641ms
+   ✓ limits given to Claude and to child processes (4)
+     ✓ confines reading and editing to the project and denies protected paths 515ms
+     ✓ records refused writes with their full path 454ms
+     ✓ keeps secrets out of child environments 541ms
+     ✓ knows what is protected 464ms
+ ✓ tests/factory.test.ts (14 tests) 28521ms
+   ✓ factory runner (9)
+     ✓ merges a passing run and records metrics 5382ms
+     ✓ names the stand-ins a run uses in its report 3397ms
+     ✓ stops after triage when the ticket is not feasible 1346ms
+     ✓ retries a failed verify and passes on the next attempt 4586ms
+     ✓ gives up after three attempts and keeps the code out of main 6154ms
+     ✓ rejects a run whose tests do not name every criterion 3012ms
+     ✓ fails a run that changes the checks that judge it, and restores them 1513ms
+     ✓ returns to a clean main when the agent errors 1324ms
+     ✓ refuses to start with uncommitted changes outside tickets/ 354ms
+   ✓ factory helpers (5)
+     ✓ passes on sign-in settings only, never permissions 300ms
+     ✓ keeps refused commands to one line 307ms
+ ✓ tests/factory-integrity.test.ts (11 tests) 48249ms
+   ✓ acceptance-test integrity (10)
+     ✓ A: fails when an existing test is deleted 8466ms
+     ✓ B: fails when an existing test is replaced by an empty one 6407ms
+     ✓ C: fails when the criterion id appears only in comments 3222ms
+     ✓ the earlier false success (old test emptied, ids in a comment) now fails 3218ms
+     ✓ fails a test that has the id in its title but asserts nothing about the code 9662ms
+     ✓ D: fails when the test for a criterion is skipped 4721ms
+     ✓ fails when the named test runs and does not pass, whatever verify said 4471ms
+     ✓ E and F: passes with unchanged old tests and a real test that was executed 2318ms
+     ✓ holds an edit to an existing test for review instead of merging it 2694ms
+   ✓ the existing ticket tests under the new rules (1)
+     ✓ accepts every AC test: enabled, asserting, and matched to a passing result 2798ms
+
+ Test Files  14 passed (14)
+      Tests  112 passed (112)
+   Start at  15:08:19
+   Duration  49.59s (tests 88%, environment 6%, import 4%, transform 1%)
+
+
+> software-factory@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 47ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 300ms
+  Running TypeScript ...
+  Finished TypeScript in 1960ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/22) ...
+  Generating static pages using 7 workers (5/22) 
+  Generating static pages using 7 workers (10/22) 
+  Generating static pages using 7 workers (16/22) 
+✓ Generating static pages using 7 workers (22/22) in 435ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ └ ● /de
+├ ƒ /[locale]/downloads
+├ ƒ /[locale]/products
+├   /[locale]/products/[slug]
+│ ├ ● /en/products/ex-060-12
+│ ├ ● /en/products/ex-100-24
+│ ├ ● /en/products/ex-120-24
+│ └ ● [+9 more paths]
+├   /[locale]/quote
+│ ├ ● /en/quote
+│ └ ● /de/quote
+└ ƒ /datasheets/[slug]/[language]
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand

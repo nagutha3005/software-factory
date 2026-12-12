@@ -7,6 +7,7 @@ export function ProductDetail({ locale, product }: { locale: Locale; product: Pr
   return (
     <article>
       <h1>{product.name}</h1>
+      {product.lifecycle === "discontinued" && <span className="badge">{t.discontinued}</span>}
       <p>{product.summary[locale]}</p>
       <dl>
         <dt>{t.inputVoltage}</dt>

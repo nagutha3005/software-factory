@@ -1,0 +1,16 @@
+{
+  "area": "03",
+  "summary": "Show an English/German \"discontinued\" label on discontinued products in the product list and on the product page.",
+  "acceptance_criteria": [
+    "ProductList shows a \"discontinued\" label inside the list item of each product whose lifecycle is \"discontinued\".",
+    "ProductDetail shows the \"discontinued\" label for a product whose lifecycle is \"discontinued\".",
+    "Neither ProductList nor ProductDetail shows the label for products whose lifecycle is \"active\" or \"phaseout\".",
+    "With locale \"de\", both ProductList and ProductDetail show the German label text from i18n.ts instead of the English one."
+  ],
+  "feasible": true,
+  "mocks_needed": [
+    "pim"
+  ],
+  "reason": "It can be done with local code only. The PIM stand-in already provides a lifecycle field (active, phaseout, discontinued), and mocks/pim/products.json has a discontinued product, so no new mock data is needed. The work is a label in ProductList and ProductDetail plus English and German text in i18n.ts. \"No longer sold\" is read as lifecycle \"discontinued\" only, so phase-out products get no label.",
+  "needed": []
+}

@@ -1,0 +1,104 @@
+{
+  "id": "20261212-093624-005-discontinued-label",
+  "ticket": "tickets/005-discontinued-label.md",
+  "model": "sonnet",
+  "outcome": "done",
+  "attempts": 1,
+  "acceptance": [
+    {
+      "id": "AC1",
+      "passed": true,
+      "tests": [
+        "discontinued label AC1: ProductList labels each discontinued product inside its list item (tests/discontinued-label.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC2",
+      "passed": true,
+      "tests": [
+        "discontinued label AC2: ProductDetail labels a discontinued product (tests/discontinued-label.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC3",
+      "passed": true,
+      "tests": [
+        "discontinued label AC3: active and phaseout products have no label (tests/discontinued-label.test.tsx)"
+      ]
+    },
+    {
+      "id": "AC4",
+      "passed": true,
+      "tests": [
+        "discontinued label AC4: ProductList and ProductDetail show the German label (tests/discontinued-label.test.tsx)"
+      ]
+    }
+  ],
+  "violations": [],
+  "stages": [
+    {
+      "stage": "triage",
+      "attempt": 1,
+      "durationMs": 7632,
+      "costUsd": 0.0470748,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 874,
+        "cacheReadTokens": 22228,
+        "cacheWriteTokens": 9025
+      }
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "durationMs": 12677,
+      "costUsd": 0.0478968,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 1617,
+        "cacheReadTokens": 19748,
+        "cacheWriteTokens": 7435
+      }
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "durationMs": 75488,
+      "costUsd": 0.0834646,
+      "usage": {
+        "inputTokens": 8,
+        "outputTokens": 2941,
+        "cacheReadTokens": 52146,
+        "cacheWriteTokens": 12206
+      }
+    },
+    {
+      "stage": "verify",
+      "attempt": 1,
+      "durationMs": 66504,
+      "costUsd": 0
+    },
+    {
+      "stage": "report",
+      "attempt": 1,
+      "durationMs": 13171,
+      "costUsd": 0.0545003,
+      "usage": {
+        "inputTokens": 6,
+        "outputTokens": 1571,
+        "cacheReadTokens": 25263,
+        "cacheWriteTokens": 9063
+      }
+    }
+  ],
+  "total": {
+    "durationMs": 175472,
+    "costUsd": 0.2329365,
+    "usage": {
+      "inputTokens": 26,
+      "outputTokens": 7003,
+      "cacheReadTokens": 119385,
+      "cacheWriteTokens": 37729
+    }
+  }
+}
