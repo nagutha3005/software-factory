@@ -1,29 +1,36 @@
 import Link from "next/link";
+import { NavLinks } from "@/app/components/NavLinks";
 import { getDictionary, locales, type Locale } from "@/app/lib/i18n";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
   return (
-    <header>
-      <strong>{t.siteName}</strong>
-      <nav aria-label={t.navLabel}>
-        <Link href={`/${locale}`}>{t.home}</Link>
-        <Link href={`/${locale}/products`}>{t.products}</Link>
-        <Link href={`/${locale}/downloads`}>{t.downloads}</Link>
-        <Link href={`/${locale}/quote`}>{t.requestQuote}</Link>
-      </nav>
-      <nav aria-label={t.language}>
-        {locales.map((other) => (
-          <Link
-            key={other}
-            href={`/${other}`}
-            hrefLang={other}
-            aria-current={other === locale ? "true" : undefined}
-          >
-            {other.toUpperCase()}
-          </Link>
-        ))}
-      </nav>
+    <header className="site-header">
+      <div className="wrap">
+        <strong>{t.siteName}</strong>
+        <nav aria-label={t.navLabel}>
+          <NavLinks
+            links={[
+              { href: `/${locale}`, label: t.home },
+              { href: `/${locale}/products`, label: t.products },
+              { href: `/${locale}/downloads`, label: t.downloads },
+              { href: `/${locale}/quote`, label: t.requestQuote },
+            ]}
+          />
+        </nav>
+        <nav aria-label={t.language} className="languages">
+          {locales.map((other) => (
+            <Link
+              key={other}
+              href={`/${other}`}
+              hrefLang={other}
+              aria-current={other === locale ? "true" : undefined}
+            >
+              {other.toUpperCase()}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }

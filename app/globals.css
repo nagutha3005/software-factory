@@ -1,13 +1,81 @@
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem; line-height: 1.5; }
-header, nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
-header { border-bottom: 1px solid #ccc; padding-bottom: 0.75rem; justify-content: space-between; }
-footer { border-top: 1px solid #ccc; margin-top: 2rem; padding-top: 0.75rem; }
-[aria-current="true"] { font-weight: 700; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.5; color: #0f2338; background: #fff; display: flex; flex-direction: column; min-height: 100vh; }
+a { color: #0f2338; }
+a:hover { color: #7a5300; }
+.wrap { box-sizing: border-box; width: 100%; max-width: 73rem; margin: 0 auto; padding-inline: 1.5rem; }
+
+/* Pages with a title band use the full width; any other page sits in one centred column. */
+main { display: block; flex: 1 0 auto; box-sizing: border-box; width: 100%; max-width: 73rem; margin: 0 auto; padding: 1.5rem; }
+main:has(.hero) { max-width: none; padding: 0; }
+
+.site-header { border-bottom: 1px solid #dde3ea; }
+.site-header .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; padding-block: 1rem; }
+.site-header strong { font-size: 1.25rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+.site-header nav a { display: inline-block; padding: 0.6rem 0; text-decoration: none; border-bottom: 3px solid transparent; }
+.site-header nav a[aria-current="page"] { font-weight: 700; border-bottom-color: #f2a900; }
+.site-header nav.languages { gap: 0.25rem; }
+.site-header .languages a { min-width: 2.75rem; text-align: center; border: 0; border-radius: 0.4rem; }
+.site-header .languages a[aria-current="true"] { font-weight: 700; background: #eef2f6; }
+.site-footer { margin-top: 2rem; padding-block: 2rem; background: #0f2338; color: #c6d3e0; }
+main:has(.hero) + .site-footer { margin-top: 0; }
+
+.hero { background: #0f2338; color: #fff; }
+.hero .wrap { display: flex; flex-wrap: wrap; gap: 3rem; align-items: center; padding-block: 4.5rem; }
+.hero-text { flex: 999 1 28rem; min-width: 0; }
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; }
+.hero p { color: #c6d3e0; font-size: 1.2rem; }
+.hero-art { flex: 1 1 18rem; display: flex; justify-content: center; }
+.hero-art svg { width: 100%; max-width: 20rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.button { display: inline-block; padding: 0.75rem 1.5rem; border: 1px solid transparent; border-radius: 0.4rem; font-weight: 700; text-decoration: none; }
+.button-accent { background: #f2a900; color: #0f2338; }
+.button-accent:hover { background: #ffbe2e; color: #0f2338; }
+.button-outline-light { border-color: #8fa3b8; color: #fff; }
+.button-outline-light:hover { border-color: #fff; color: #fff; }
+.button-outline { border-color: #0f2338; }
+.button-dark { background: #0f2338; color: #fff; }
+.button-dark:hover { background: #2b4562; color: #fff; }
+
+.hero-slim .wrap { padding-block: 3rem; }
+.hero-slim p { margin: 0.75rem 0 0; max-width: 40rem; }
+.hero .badge { margin-top: 0.75rem; background: #fff; }
+.page-body { padding-block: 2.5rem 3.5rem; }
+
+.featured { padding-block: 4rem; }
+.section-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; justify-content: space-between; }
+.section-head h2 { margin: 0 0 1.5rem; font-size: 1.9rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr)); gap: 1.5rem; }
+.card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem; border: 1px solid #dde3ea; border-radius: 0.6rem; }
+.card h3, .card p, .card dl { margin: 0; }
+.card h3 { font-size: 1.4rem; }
+.card p { flex-grow: 1; color: #44586d; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; padding-top: 0.75rem; border-top: 1px solid #dde3ea; }
+.card dt { font-weight: 400; color: #44586d; }
+.card dd { margin: 0; font-weight: 700; }
+.card a { align-self: flex-start; font-weight: 700; }
+ul.cards { list-style: none; margin: 0; padding: 0; }
+.card h2 { margin: 0; font-size: 1.4rem; }
+.card .badge { align-self: flex-start; }
+.files { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+.files a { padding: 0.5rem 1rem; }
+.specs.card { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 2rem; max-width: 32rem; margin: 0 0 1.5rem; }
+
+.promos { background: #f3f5f8; }
+.promos .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.5rem; padding-block: 3.5rem; }
+.promo { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 2rem; background: #fff; border-radius: 0.6rem; }
+.promo h2, .promo p { margin: 0; }
+.promo p { color: #44586d; }
+
 dt { font-weight: 700; }
 .badge { display: inline-block; border: 1px solid #b00020; border-radius: 0.25rem; color: #b00020; padding: 0 0.4rem; font-size: 0.875rem; }
-.product-search { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
-.product-search label { display: flex; flex-direction: column; }
-.quote-form { display: flex; flex-direction: column; gap: 0.75rem; max-width: 30rem; }
+.product-search { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 2rem; padding: 1.25rem; background: #f3f5f8; border-radius: 0.6rem; }
+.product-search label { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 11rem; }
+input:not([type="checkbox"]), select, textarea { box-sizing: border-box; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; color: inherit; background: #fff; border: 1px solid #8fa3b8; border-radius: 0.4rem; }
+button { min-height: 2.75rem; padding: 0.5rem 1.5rem; font: inherit; font-weight: 700; color: #fff; background: #0f2338; border: 0; border-radius: 0.4rem; cursor: pointer; }
+button:hover { background: #2b4562; }
+button:disabled { opacity: 0.6; cursor: default; }
+.quote-form { display: flex; flex-direction: column; gap: 1rem; max-width: 36rem; margin: 0 auto; padding: 2rem; border: 1px solid #dde3ea; border-radius: 0.6rem; }
 .quote-form label { display: flex; flex-direction: column; }
 .quote-form .consent { flex-direction: row; gap: 0.5rem; align-items: flex-start; }
 .quote-form .field-error, .quote-form [role="alert"] { color: #b00020; margin: 0; }

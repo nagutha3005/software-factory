@@ -17,7 +17,7 @@ function expectFooter(locale: Locale) {
   render(<Footer locale={locale} />);
   const footer = screen.getByRole("contentinfo");
   expect(footer.tagName).toBe("FOOTER");
-  expect(footer.textContent).toContain("Example Power Supplies");
+  expect(footer.textContent).toContain("Puls Group");
 }
 
 describe("Footer", () => {

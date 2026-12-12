@@ -20,7 +20,7 @@
     "email": "admin@example.com",
     "name": "Test Admin",
     "role": "admin",
-    "company": "Example Power Supplies",
+    "company": "Puls Group",
     "passwordHash": "scrypt$a3c562ba6f069d57aa1028f52b29ff0d$f40cb2fbb3d4a241df3306a7384832c50f93a7c3151ea92acf86f6e8bc211b69eb252b9a392359a3102355047f37ffc31fb24024de0711d041176b1f236017ae"
   }
 ]

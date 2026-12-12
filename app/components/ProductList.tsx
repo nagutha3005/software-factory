@@ -6,12 +6,22 @@ export function ProductList({ locale, products }: { locale: Locale; products: re
   const t = getDictionary(locale);
   if (products.length === 0) return <p>{t.noProducts}</p>;
   return (
-    <ul>
+    <ul className="cards">
       {products.map((product) => (
-        <li key={product.slug}>
-          <Link href={`/${locale}/products/${product.slug}`}>{product.name}</Link>
-          {product.lifecycle === "discontinued" && <> <span className="badge">{t.discontinued}</span></>}
+        <li key={product.slug} className="card">
+          <h2>
+            <Link href={`/${locale}/products/${product.slug}`}>{product.name}</Link>
+          </h2>
+          {product.lifecycle === "discontinued" && <span className="badge">{t.discontinued}</span>}
           <p>{product.summary[locale]}</p>
+          <dl>
+            <dt>{t.inputVoltage}</dt>
+            <dd>{product.inputVoltage}</dd>
+            <dt>{t.outputVoltage}</dt>
+            <dd>{product.outputVoltage}</dd>
+            <dt>{t.outputPower}</dt>
+            <dd>{product.outputPowerWatts} W</dd>
+          </dl>
         </li>
       ))}
     </ul>

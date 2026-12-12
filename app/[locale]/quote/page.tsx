@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageHero } from "@/app/components/PageHero";
 import { QuoteForm } from "@/app/components/QuoteForm";
 import { getDictionary, isLocale } from "@/app/lib/i18n";
 import { listCountries } from "@/app/lib/services/crm";
@@ -9,9 +10,12 @@ export default async function QuotePage({ params }: { params: Promise<{ locale: 
   const t = getDictionary(locale);
   return (
     <>
-      <h1>{t.requestQuote}</h1>
-      <p>{t.quoteIntro}</p>
-      <QuoteForm locale={locale} countries={await listCountries()} />
+      <PageHero title={t.requestQuote}>
+        <p>{t.quoteIntro}</p>
+      </PageHero>
+      <div className="wrap page-body">
+        <QuoteForm locale={locale} countries={await listCountries()} />
+      </div>
     </>
   );
 }

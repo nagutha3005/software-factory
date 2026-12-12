@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageHero } from "@/app/components/PageHero";
 import { ProductList } from "@/app/components/ProductList";
 import { ProductSearch } from "@/app/components/ProductSearch";
 import { getDictionary, isLocale } from "@/app/lib/i18n";
@@ -18,9 +19,11 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const search = parseSearch(await searchParams, voltages);
   return (
     <>
-      <h1>{getDictionary(locale).products}</h1>
-      <ProductSearch locale={locale} voltages={voltages} values={search} />
-      <ProductList locale={locale} products={filterProducts(products, search, locale)} />
+      <PageHero title={getDictionary(locale).products} />
+      <div className="wrap page-body">
+        <ProductSearch locale={locale} voltages={voltages} values={search} />
+        <ProductList locale={locale} products={filterProducts(products, search, locale)} />
+      </div>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageHero } from "@/app/components/PageHero";
 import { getDictionary, isLocale, locales } from "@/app/lib/i18n";
 import { latestPublicDatasheet } from "@/app/lib/services/docs";
 import { listProducts } from "@/app/lib/services/pim";
@@ -19,29 +20,32 @@ export default async function DownloadsPage({ params }: { params: Promise<{ loca
   const available = rows.filter((row) => row.languages.length > 0);
   return (
     <>
-      <h1>{t.downloads}</h1>
-      <p>{t.downloadsIntro}</p>
-      {available.length === 0 ? (
-        <p>{t.noDatasheets}</p>
-      ) : (
-        <ul>
-          {available.map(({ product, languages }) => (
-            <li key={product.slug}>
-              <h2>{product.name}</h2>
-              <ul>
-                {languages.map((language) => (
-                  <li key={language}>
-                    {/* A plain link, so that the file is not prefetched. */}
-                    <a href={`/datasheets/${product.slug}/${language}`} hrefLang={language}>
-                      {`${t.datasheet} (${t.languageNames[language]})`}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PageHero title={t.downloads}>
+        <p>{t.downloadsIntro}</p>
+      </PageHero>
+      <div className="wrap page-body">
+        {available.length === 0 ? (
+          <p>{t.noDatasheets}</p>
+        ) : (
+          <ul className="cards">
+            {available.map(({ product, languages }) => (
+              <li key={product.slug} className="card">
+                <h2>{product.name}</h2>
+                <ul className="files">
+                  {languages.map((language) => (
+                    <li key={language}>
+                      {/* A plain link, so that the file is not prefetched. */}
+                      <a className="button button-outline" href={`/datasheets/${product.slug}/${language}`} hrefLang={language}>
+                        {`${t.datasheet} (${t.languageNames[language]})`}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }
