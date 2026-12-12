@@ -1,0 +1,13 @@
+{
+  "area": "01",
+  "summary": "Add a footer showing the company name \"Example Power Supplies\" to every page under /en and /de.",
+  "acceptance_criteria": [
+    "A Footer component renders a footer element (contentinfo landmark) containing the text \"Example Power Supplies\" for locale \"en\", with the name taken from the i18n dictionary.",
+    "The Footer component renders a footer element containing the text \"Example Power Supplies\" for locale \"de\".",
+    "The locale layout in app/[locale]/layout.tsx, which wraps every page, renders the footer after the main content for both \"en\" and \"de\"."
+  ],
+  "feasible": true,
+  "mocks_needed": [],
+  "reason": "This is a local UI change only. All existing pages share app/[locale]/layout.tsx, so a footer added there appears on each of them. The company name is already in app/lib/i18n.ts as siteName in both languages, so no external system or new mock data is needed.",
+  "needed": []
+}
