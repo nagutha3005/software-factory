@@ -128,6 +128,11 @@ describe("factory helpers", () => {
     expect(() => parseTriage("no json")).toThrow();
   });
 
+  it("keeps refused commands to one line", () => {
+    const output = { permission_denials: [{ tool_name: "Bash", tool_input: { command: "cat > a <<EOF\nsecret\nEOF" } }] };
+    expect(parseAgentOutput(JSON.stringify(output)).denied).toEqual(["Bash: cat > a <<EOF ..."]);
+  });
+
   it("finds criteria without a test", () => {
     expect(uncoveredCriteria(3, "+ AC1: a\n+ AC3: c\n+ AC20")).toEqual(["AC2"]);
   });

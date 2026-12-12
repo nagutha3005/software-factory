@@ -45,6 +45,12 @@ export function claudeArgs(model: string, access: Access): string[] {
   ];
 }
 
+/** First line only, so a refused script does not flood the report. */
+function shorten(text: string): string {
+  const first = text.split("\n")[0]!;
+  return first.length > 150 || first !== text ? `${first.slice(0, 150)} ...` : first;
+}
+
 export function parseAgentOutput(stdout: string): AgentResult {
   const json = JSON.parse(stdout.trim()) as {
     result?: string;
@@ -67,7 +73,7 @@ export function parseAgentOutput(stdout: string): AgentResult {
       cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
     },
     denied: (json.permission_denials ?? []).map(
-      (d) => `${d.tool_name ?? "tool"}: ${d.tool_input?.command ?? d.tool_input?.file_path ?? ""}`,
+      (d) => shorten(`${d.tool_name ?? "tool"}: ${d.tool_input?.command ?? d.tool_input?.file_path ?? ""}`),
     ),
     ...(json.is_error && { error: json.result || json.subtype || "agent error" }),
   };

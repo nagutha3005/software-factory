@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { Footer } from "@/app/components/Footer";
 import { Header } from "@/app/components/Header";
 import { getDictionary, isLocale, locales } from "@/app/lib/i18n";
 import "../globals.css";
@@ -31,7 +30,6 @@ export default async function LocaleLayout({
       <body>
         <Header locale={locale} />
         <main>{children}</main>
-        <Footer locale={locale} />
       </body>
     </html>
   );
