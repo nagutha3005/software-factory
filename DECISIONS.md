@@ -16,6 +16,7 @@
 | `--setting-sources project` | A user's personal permission rules cannot widen the agent's access |
 | Only sign-in entries of personal settings are passed on (`factory/signin.ts`) | Users who sign in with an API key helper, a model provider or a proxy still can; permissions and hooks are not copied |
 | The runner adds "Local stand-ins used" to reports from the changed files | Fake systems are always named, without relying on the agent |
+| Results viewer is a small separate server in `factory/`, read-only and local | Ticket changes to the website cannot break it; no extra package. Tickets are still started on the command line |
 | Agent gets read-only git; the runner branches, commits and merges | Predictable history, and nothing is pushed |
 | The runner runs `npm run verify` | A pass does not depend on what the agent says |
 | `verify` also runs a production build | Catches errors that lint, typecheck and tests miss, at the cost of some time |

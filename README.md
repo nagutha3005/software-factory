@@ -44,6 +44,15 @@ npm run factory -- tickets/<name>.md
 The model is `sonnet`. To change it, put `FACTORY_MODEL=<model>` in `.env.local` (see `.env.example`).
 Runs use your Claude usage.
 
+## See the results in a browser
+
+```bash
+npm run dashboard
+```
+
+Then open http://localhost:4000. It lists every run with its outcome, time and cost, and shows each report,
+ticket, plan and test log. It is read-only and reachable only from your own computer.
+
 ## Pipeline
 
 ```mermaid
@@ -98,3 +107,4 @@ result was checked and what is open; [runs/summary.md](runs/summary.md) lists ev
 | `npm run verify` | Lint, typecheck, tests and build |
 | `npm run test:e2e` | Browser test; skipped unless Playwright's Chromium is installed (`npx playwright install chromium`) |
 | `npm run factory -- <ticket>` | Run a ticket |
+| `npm run dashboard` | Read-only results viewer for `runs/` |
